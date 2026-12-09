@@ -24,3 +24,24 @@ decisions together with their rationale. Review this file at the start of every 
   `-E -W --keep-going` Sphinx build gate.
 - **Avoid shell `cp`/`rm` aliases**: Local shells may alias `cp` or `rm` to interactive or trash
   wrappers; use `/bin/cp` in scripts and setup commands.
+
+## 2026-12-09 — Stage 1 Documentation & Commissioning Research Lessons
+
+- **Live RDox HTML beats archived Box PDFs during commissioning**: The latest downloadable SOC
+  RDox PDF (`2026F`) is dated `2026-08-24` (pre-launch), whereas live HTML pages on
+  `roman-docs.stsci.edu` include critical `2026-12-08` Commissioning Datasets, Commissioning Data
+  Considerations, and Known Issues pages. Mirroring live RDox HTML into
+  `/Users/shuang/data/roman/sources/rdox_html/` and indexing it in SQLite FTS5 captures current
+  reality cleanly.
+- **Chun-Hao To's `roman_comm_footprint_L1.html` embeds the full machine-readable L1 sky grid**:
+  Parsing its embedded `META`, `COMBOS`, `TBINS`, `PROG_TITLES`, `CELLS`, and `SURVEYS` arrays
+  directly yields exact commissioning sky areas (`258.195 deg²`), per-filter exposure depths, and
+  Rubin DP2 / Euclid DR1 / DESI DR1 overlap areas without hammering MAST.
+- **Never trust default MAST queries for commissioning data**: MAST omits commissioning programs
+  unless `program_category="COM"` or explicit Program IDs are supplied. Always use
+  `MastMissions(mission='roman_wfi')` (`astroquery >= 0.4.12`) and resolve AWS S3 URIs
+  (`s3://stpubdata/roman/`) for resilient streaming and `ASDFCutout(..., lite=False)`.
+- **Always visually inspect compiled TikZ PNGs and use relative `positioning` anchors**: Hardcoded
+  `y`-coordinates in the first draft of `wfi_data_reduction_pipeline.tex` caused subtle bus/box
+  overlaps caught immediately on PNG inspection; switching to relative `below=... of ...` anchors
+  eliminated overlaps across all three flowcharts.

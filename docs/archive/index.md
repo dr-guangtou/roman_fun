@@ -147,17 +147,17 @@ missions = MastMissions(mission="roman_wfi")
 dataset = missions.query_criteria(fileSetName="r0100601001001003001_0001_wfi02_f106")
 products = missions.get_unique_product_list(dataset)
 cal_prods = missions.filter_products(products, file_suffix="_cal")
-s3_uri = list(
-    missions.get_cloud_uri_map(cal_prods, full_url=True, include_bucket=False).values()
-)[0]
+s3_uri = list(missions.get_cloud_uri_map(cal_prods, full_url=True, include_bucket=False).values())[
+    0
+]
 
 coords = [SkyCoord(ra=79.98 * u.deg, dec=-69.39 * u.deg, frame="icrs")]
 
 # CRITICAL: lite=False ("full" mode) cuts out data + err + dq + var_* (or weight/context on L3)
 # and preserves full ASDF metadata (~2x memory/time vs lite=True).
 cut = ASDFCutout(s3_uri, coords, cutout_size=250, lite=False)
-asdf_stamp = cut.asdf_cutouts["cutout"][0]   # Native ASDF with gwcs + err/dq/var_*
-fits_stamp = cut.fits_cutouts["cutout"][0]   # Optional FITS HDUList export
+asdf_stamp = cut.asdf_cutouts["cutout"][0]  # Native ASDF with gwcs + err/dq/var_*
+fits_stamp = cut.fits_cutouts["cutout"][0]  # Optional FITS HDUList export
 ```
 
 To assemble a **complete science-ready postage-stamp bundle** for LSB, compact-source, CMD, or

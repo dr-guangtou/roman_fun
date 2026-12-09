@@ -2,15 +2,16 @@
 
 How do we navigate, understand, and rigorously analyze imaging and slitless grism data from the
 **Nancy Grace Roman Space Telescope (Roman) Wide Field Instrument (WFI)**? This knowledge base
-organizes official STScI documentation, MAST archive manuals, commissioning tools, and vetted
-community software with every quantitative claim traced to its primary source.
+synthesizes live STScI Roman User Documentation (RDox), the MAST Roman Archive Manual, Chun-Hao
+To's commissioning tools, and active public repositories — with every quantitative claim traced
+to its archived source (`2026-12-09`) and explicitly separated into *Nominal Phase-E* vs.
+*Current Commissioning Reality*.
 
-:::{note}
-**Project status (Stage 0 — Initialized 2026-12-09)**: The repository structure, `note-style` v0.6
-documentation build, external storage layout, and Stage 1 research plan are in place. Section
-pages below are currently Stage 0 placeholders ready to be populated during Stage 1. See
-{doc}`todo` for the phased Stage 1 research plan.
-:::
+Roman launched on **August 30, 2026**, released its first public commissioning WFI datasets in
+MAST on **December 8, 2026** (covering **`258.195 deg²`** of Level-1 sky area across `50`
+programs, including `30.60 deg²` overlapping Rubin DP2 and `22.51 deg²` overlapping Euclid DR1),
+and is scheduled to begin nominal science operations on **January 1, 2027**
+({doc}`surveys/index`).
 
 ::::{grid} 1 1 2 2
 :gutter: 3
@@ -19,72 +20,95 @@ pages below are currently Stage 0 placeholders ready to be populated during Stag
 :link: start_here
 :link-type: doc
 
-Purpose, science emphasis, epistemic tagging (nominal vs. commissioning), and navigation routes.
+Purpose, science emphasis (LSB, compact sources, CMD, SBF/pixel-CMD), and epistemic tagging.
 :::
 
 :::{grid-item-card} WFI instrument
 :link: instrument/index
 :link-type: doc
 
-Optical design, 18 H4RG-10 SCAs, imaging filters, slitless grism, and readout modes.
+2.4 m optics, 18 H4RG-10 SCAs, 0.11"/px filters (`F062`–`F213`, `F146`), `G150` grism, and MA tables.
 :::
 
 :::{grid-item-card} Surveys & commissioning
 :link: surveys/index
 :link-type: doc
 
-Core Community Surveys, current commissioning observations, footprint, and depth status.
+HLWAS/HLTDS/GBTDS/GPS plans vs. live 2026 commissioning footprint, Datasets A–R, and 5 caveats.
 :::
 
 :::{grid-item-card} Data & reduction
 :link: reduction/index
 :link-type: doc
 
-Native ASDF data models (Level-1 to Level-4), `romancal` pipelines, and calibration products.
+Native ASDF & Parquet schemas (L1–L4), `romancal` v1.2.0 pipelines, Skycells, and Flowchart 1.
 :::
 
 :::{grid-item-card} Systematics & caveats
 :link: systematics/index
 :link-type: doc
 
-Background, ghosts, stray light, cosmic rays, persistence, IPC, BFE, CRNL, PSF, and grism limits.
+9 live Dec 2026 known issues, persistence, IPC, BFE, CRNL, ice drift, STPSF caveats, and grism limits.
 :::
 
 :::{grid-item-card} Archive & access
 :link: archive/index
 :link-type: doc
 
-MAST, AWS S3, coordinate coverage checks, catalog cross-matching, and science-ready cutouts.
+`MastMissions`, `program_category="COM"`, AWS S3 `stpubdata`, `ASDFCutout`, and Flowchart 3.
 :::
 
 :::{grid-item-card} Science workflows
 :link: science/index
 :link-type: doc
 
-LSB & 2D galaxy modeling, compact sources, resolved CMDs, semi-resolved SBF, and pixel-CMDs.
+Playbooks and Flowchart 2 for LSB/2D modeling, GCs/UCDs, resolved CMDs, and SBF / pixel-CMDs.
 :::
 
 :::{grid-item-card} Euclid comparison
 :link: comparison/index
 :link-type: doc
 
-Side-by-side comparison of Roman WFI with Euclid (VIS/NISP), HST, JWST, HSC, and Rubin/LSST.
+Quantitative Roman WFI vs. Euclid DR1-Foundation (VIS/NISP) and Rubin/HSC/HST/JWST synergy.
 :::
 
 :::{grid-item-card} References & tools
 :link: references/index
 :link-type: doc
 
-RDox PDF catalog, MAST Archive Manual, Chun-Hao To's commissioning tools, and GitHub ecosystem.
+140 archived docs, local SQLite FTS5 search, Chun-Hao To tools, and active GitHub ecosystem.
 :::
 
 :::{grid-item-card} Glossary
 :link: glossary
 :link-type: doc
 
-Roman WFI, ASDF, `romancal`, and MAST acronyms and definitions.
+Roman WFI, ASDF, `romancal`, commissioning, and MAST acronyms and definitions.
 :::
 ::::
+
+## Six facts to check before any Roman commissioning analysis
+
+1. **Commissioning data are hidden by default in MAST**: Always pass `program_category="COM"` (or
+   explicit Program IDs from Datasets A–R) in `MastMissions(mission='roman_wfi')` (`astroquery >=
+   0.4.12`), and use AWS S3 (`s3://stpubdata/roman/`) via `get_cloud_uri_map` to bypass HTTP
+   timeouts ({doc}`archive/index`).
+2. **Cast Level-2 `float16` arrays before math**: In `_cal.asdf` (`DN/s`), `err`, `var_poisson`,
+   `var_rnoise`, `var_flat`, `chisq`, and `dumo` are `float16`! Also, for pre-December exposures
+   affected by 0.1 Hz heater jitter, check `data + dumo` ({doc}`reduction/index`).
+3. **Every imaging band is Nyquist-undersampled (`0.53–1.54` px/FWHM)**: Use unresampled L2
+   `_cal.asdf` exposures or **IMCOM** (`pyimcom`) — not default L3 Drizzle (`pixfrac=1.0`) — for
+   compact radii, crowded CMDs, and SBF / pixel-CMDs ({doc}`instrument/index`, {doc}`science/index`).
+4. **Watch the commissioning ice, coarse L-flat, and horizontal banding**: Detector water ice
+   shifted `F062`/`F087` throughput up to `10–15%` before the Nov 20 dryout; L-flats are currently
+   single-zone per SCA; `ref_pix` can leave horizontal bands near bright sources; and CRDS ePSFs
+   omit jitter ({doc}`systematics/index`).
+5. **Pass `lite=False` to `ASDFCutout` for science stamps**: Default `lite=True` drops `err`, `dq`,
+   `var_*`, `weight`, and `context`; stream `_cat.parquet` directly from S3 with `pyarrow` to keep
+   parent metadata ({doc}`archive/index`).
+6. **Grism/prism L3/L4 products are not yet in MAST (`2026-12-08`)**: Only L1 and L2 spectroscopic
+   products exist for commissioning data; L4 GDPS extractions require direct imaging in $\ge 2$
+   bands ({doc}`reduction/index`).
 
 ```{toctree}
 :hidden:
