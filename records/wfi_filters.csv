@@ -1,0 +1,12 @@
+# source_urls=https://roman-docs.stsci.edu/roman-instruments/the-wide-field-instrument/observing-with-the-wfi/wfi-quick-reference,https://roman-docs.stsci.edu/roman-instruments/the-wide-field-instrument/observing-with-the-wfi/wfi-optical-elements retrieved_utc=2026-12-09 epistemic_tag=nominal_phase_e
+element,type,min_um,max_um,mean_um,pivot_um,bandpass_width_um,bandpass_fwhm_um,equivalent_width_um,ground_analog,psf_fwhm_mas,pixels_per_fwhm_0p11,sensitivity_5sig_1hr_ab
+F062,imaging,0.48,0.76,0.6340,0.6291,0.0788,0.1856,0.1243,R,58,0.527,27.97
+F087,imaging,0.76,0.977,0.8719,0.8696,0.0633,0.1490,0.1272,z,73,0.664,27.63
+F106,imaging,0.927,1.192,1.0595,1.0567,0.0774,0.1823,0.1632,Y,87,0.791,27.60
+F129,imaging,1.131,1.454,1.2936,1.2901,0.0942,0.2219,0.2022,J,106,0.964,27.60
+F158,imaging,1.380,1.774,1.5791,1.5749,0.1152,0.2712,0.2549,H,128,1.164,27.52
+F184,imaging,1.683,2.000,1.8418,1.8394,0.0939,0.2210,0.1966,H/K,146,1.327,26.95
+F213,imaging,1.95,2.30,2.1255,2.1230,0.1038,0.2443,0.2181,Ks,169,1.536,25.64
+F146,imaging_wide,0.927,2.000,1.4724,1.4378,0.3052,0.7188,0.6854,wide,105,0.955,28.01
+G150,grism,1.00,1.93,1.465,,0.930,,,,1.00-1.93_um,,21.3_cont_1p5um
+P127,prism,0.75,1.80,1.275,,1.050,,,,0.75-1.80_um,,23.4_cont_1p4um

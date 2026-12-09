@@ -1,0 +1,20 @@
+# source_url=https://roman-docs.stsci.edu/roman-news-hub/roman-commissioning-datasets retrieved_utc=2026-12-09 published_date=2026-12-08 epistemic_tag=commissioning_2026_12
+category,dataset_id,dataset_name,target_field,cars,program_ids,observing_dates_2026,total_exptime_hr,spectral_elements,unguided,before_final_focus
+Image Mosaics,A,HLTDS Observing Strategy,Euclid Deep Field South_a,"915.1, 915.2",1062,Sep 29-Oct 11,10.7,"F062, F087, F106, F129, F158, F184, PRISM",Some,All
+Image Mosaics,B,Galactic Center Region Imaging,Galactic Center and Bulge,910.3-910.5,1054,Oct 7-20,9.8,"F062, F106, F129, F158, F184, F213",None,Some
+Image Mosaics,C,Multi-filter tiling of the Orion Nebula and Trapezium,Orion Nebula,916.5,1083,Oct 8,9.8,"F062, F106, F146, F158, F213",None,All
+Image Mosaics,D,HLWAS Tiling Strategy,"RA 312.0, Dec -19.8",920,1086,Oct 9,2.9,F106,None,All
+Image Mosaics,E,Kepler Field Tiling Snapshots in F146,Kepler field,"916.4, 916.6",1087,Oct 9-Nov 3,7.8,F146,None,Some
+Image Mosaics,F,WFI First Look Observations,"Gum 31; Abell 3128; NGC 1316",169.1-169.3,"1059, 1060, 1061",Oct 23-Nov 11,25.1,"F062, F087, F106, F129, F146, F158, F184, F213, GRISM",None,None
+Image Mosaics,G,RAPID Processing Test,COSMOS Field,"198.1, 198.2",1049,Oct 24-Nov 12,0.5,"F062, F158",None,None
+Image Mosaics,H,NGC 1433 and SN 2026ahvu,NGC 1433,"922.1, 922.2",1089,Nov 5-17,5.8,"F062, F087, F106, F129, F158, F184, F213, PRISM",None,None
+Image Mosaics,I,NGC 300,NGC 300,922.1,1089,Nov 5,2.0,"F062, F158, F184",None,None
+High-Cadence Time Series,J,GBTDS Time Series,Galactic Bulge,"910.1, 910.2",1054,Sep 15-30,7.3,"F087, F146, F213",Some,All
+High-Cadence Time Series,K,Ecliptic-Plane Moving-Object Study,Ecliptic plane,916.1-916.3,1083,Sep 30-Oct 1,9.8,"F106, F146, F158",None,All
+High-Cadence Time Series,L,M13 Time Series,M13,"912.1, 912.2",1055,Oct 2-Nov 5,29.5,"F062, F087, F106, F129, F146, F158, F184, F213",None,Some
+High-Cadence Time Series,M,Crowded Field Time Series in the LMC,LMC,"166.0, 166.1",1018,Nov 17-30,14.7,F146,None,None
+Deep Imaging and Spectroscopy,N,Ice Characterization Imaging and Spectroscopy,"Kepler Field/NGC 6811 (imaging); Euclid Deep Field North (spec.)",192.1-192.9; 201.1-201.18,"1042, 1043",Sep 20-Dec 1,21.6,"F062, F087, F106, F129, F146, F158, F184, F213, PRISM, GRISM",Some,Some
+Deep Imaging and Spectroscopy,O,Deep Imaging and Spectroscopy in the Focus and Alignment Field,PFAC deep field,"917.1-917.5, 917.7-917.11, 919","1084, 1088",Oct 1-Dec 1,39.0,"F087, F106, F129, F158, F184, GRISM, PRISM",Some,Some
+Photometric and Astrometric Performance,P,Standard Stars,CALSPEC standard-star fields,"141.1, 141.2, 905.1, 905.2","1009, 1052, 1093",Sep 28-Oct 31,42.2,"F062, F087, F106, F129, F146, F158, F184, F213",None,Some
+Photometric and Astrometric Performance,Q,Photometric and Astrometric Performance,LMC,138,1006,Nov 9-10,13.6,"F062, F087, F106, F129, F146, F158, F184, F213",None,None
+First On-Sky Images,R,WFI Defocused Imaging Before ACM Deployment,PFAC deep field,50.0,1035,Sep 14,0.4,F158,All,All
