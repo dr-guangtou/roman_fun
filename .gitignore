@@ -71,6 +71,25 @@ instance/
 
 # Sphinx documentation
 docs/_build/
+_build/
+
+# macOS and editor noise
+.DS_Store
+
+# Large astronomy data, PDFs, local search indexes, and TeX build artifacts
+# (Stored externally under /Users/shuang/data/roman/)
+*.asdf
+*.fits
+*.fits.gz
+*.fit
+*.pdf
+*.sqlite
+*.sqlite3
+*.db
+*.aux
+*.fls
+*.fdb_latexmk
+*.synctex.gz
 
 # PyBuilder
 .pybuilder/

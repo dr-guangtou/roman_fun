@@ -1,0 +1,36 @@
+% Shared style of the knowledge-base flowcharts (docs/). Colours: Okabe-Ito, colour-blind safe.
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,fit,backgrounds,calc,shapes.geometric,shapes.misc}
+
+% Boxes are narrow: no hyphenation, lines are broken by hand with \\.
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
+
+\definecolor{okblue}{HTML}{0072B2}
+\definecolor{okorange}{HTML}{E69F00}
+\definecolor{okgreen}{HTML}{009E73}
+\definecolor{okvermillion}{HTML}{D55E00}
+\definecolor{okpurple}{HTML}{CC79A7}
+\definecolor{oksky}{HTML}{56B4E9}
+\definecolor{okgrey}{HTML}{6E6E6E}
+
+\tikzset{
+  box/.style={rectangle, rounded corners=2pt, line width=0.7pt, align=flush center,
+    inner sep=4pt, font=\small},
+  input/.style={box, draw=okgrey, fill=okgrey!10},
+  process/.style={box, draw=okblue, fill=okblue!9},
+  caution/.style={box, draw=okorange!90!black, fill=okorange!14},
+  output/.style={box, draw=okgreen, fill=okgreen!11},
+  decision/.style={box, draw=okpurple, fill=okpurple!9},
+  check/.style={box, draw=okpurple, fill=okpurple!9, dashed},
+  stagelabel/.style={font=\footnotesize\bfseries, text=okblue},
+  flow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.7pt, draw=black!70},
+  cautionflow/.style={-{Stealth[length=2.2mm,width=1.6mm]}, line width=0.7pt,
+    draw=okorange!90!black},
+  checkflow/.style={-{Stealth[length=2mm,width=1.5mm]}, line width=0.6pt, draw=okpurple,
+    dashed},
+  note/.style={font=\footnotesize, align=flush left, text=black!75},
+}
