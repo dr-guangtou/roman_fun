@@ -1,0 +1,105 @@
+% Decision flowchart: selecting Roman WFI data level, PSF strategy, and systematics checks
+% across five primary science cases (LSB/2D modeling, compact sources, resolved CMDs,
+% semi-resolved SBF / pixel-CMDs, and slitless grism).
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{
+    casebox/.style={decision, text width=3.55cm, minimum height=13mm, font=\footnotesize},
+    levelbox/.style={process, text width=3.55cm, minimum height=15mm, font=\footnotesize, align=flush left},
+    checkbx/.style={output, text width=3.55cm, minimum height=22mm, font=\footnotesize, align=flush left},
+  }
+
+  % Top root
+  \node[input, text width=11.0cm] (root) at (0, 0)
+    {\textbf{Roman WFI science goal}\\
+     Choose input data level, coaddition/PSF strategy, and mandatory systematics checks};
+
+  % Row 2: 5 Science Cases
+  \node[casebox] (c_lsb) at (-8.0, -2.3)
+    {\textbf{LSB galaxies \&}\\ \textbf{2D modeling}};
+  \node[casebox] (c_comp) at (-4.0, -2.3)
+    {\textbf{Compact sources}\\ GCs, UCDs, dwarfs};
+  \node[casebox] (c_cmd) at (0.0, -2.3)
+    {\textbf{Resolved CMDs}\\ Nearby halos/dwarfs};
+  \node[casebox] (c_sbf) at (4.0, -2.3)
+    {\textbf{SBF \& pixel-CMD}\\ Semi-resolved pops.};
+  \node[casebox] (c_grism) at (8.0, -2.3)
+    {\textbf{Slitless grism}\\ \texttt{G150} spectroscopy};
+
+  % Row 3: Recommended Data Level & Coaddition
+  \node[levelbox, below=0.7cm of c_lsb] (l_lsb)
+    {\textbf{Input:} L2 \texttt{\_cal.asdf} for custom sky; L3 \texttt{\_coadd.asdf} for QA\\[2pt]
+     \textbf{Coadd:} Preserve halo sky (audit \texttt{SkyMatch})};
+
+  \node[levelbox, below=0.7cm of c_comp] (l_comp)
+    {\textbf{Input:} Multi-exposure L2 \texttt{\_cal.asdf} or IMCOM (\texttt{pyimcom})\\[2pt]
+     \textbf{Avoid:} Default L3 \texttt{pixfrac}=1.0 for radii};
+
+  \node[levelbox, below=0.7cm of c_cmd] (l_cmd)
+    {\textbf{Input:} Unresampled L2 \texttt{\_cal.asdf} (L3 for detection only)\\[2pt]
+     \textbf{PSF:} Per-SCA empirical ePSF (\texttt{crowdphot})};
+
+  \node[levelbox, below=0.7cm of c_sbf] (l_sbf)
+    {\textbf{Input:} L2 \texttt{\_cal.asdf} cross-power or IMCOM stack\\[2pt]
+     \textbf{PSF:} Matched PSF + measured sky $P_1(k)$};
+
+  \node[levelbox, below=0.7cm of c_grism] (l_grism)
+    {\textbf{Input:} L2 \texttt{\_cal.asdf} + $\ge 2$-band L3/L4 imaging\\[2pt]
+     \textbf{Extract:} \texttt{slitlessutils} / \texttt{grizli} (L4 pending)};
+
+  % Row 4: Mandatory Systematics Checks
+  \node[checkbx, below=0.7cm of l_lsb] (k_lsb)
+    {\textbf{Must check:}\\
+     $\cdot$ Horizontal banding (\texttt{ref\_pix})\\
+     $\cdot$ Coarse single-zone L-flat\\
+     $\cdot$ Persistence ($1/t$, 30\,min)\\
+     $\cdot$ Wide PSF wings \& ice drift};
+
+  \node[checkbx, below=0.7cm of l_comp] (k_comp)
+    {\textbf{Must check:}\\
+     $\cdot$ BFE width vs. flux\\
+     $\cdot$ Undersampling (0.53--1.54 px)\\
+     $\cdot$ CRDS ePSF lacks jitter\\
+     $\cdot$ Check \texttt{data+dumo} (jitter)};
+
+  \node[checkbx, below=0.7cm of l_cmd] (k_cmd)
+    {\textbf{Must check:}\\
+     $\cdot$ Cast L2 \texttt{float16} \texttt{err}/\texttt{var}\\
+     $\cdot$ CRNL ($\lesssim 0.5\%$ / 4\,dex)\\
+     $\cdot$ Persistence fake stars\\
+     $\cdot$ Ice drift (10--15\% \texttt{F062})};
+
+  \node[checkbx, below=0.7cm of l_sbf] (k_sbf)
+    {\textbf{Must check:}\\
+     $\cdot$ IPC non-white $P_1(k)$\\
+     $\cdot$ Drizzle noise correlation\\
+     $\cdot$ BFE on PSF template\\
+     $\cdot$ Residual GC/bkg masking};
+
+  \node[checkbx, below=0.7cm of l_grism] (k_grism)
+    {\textbf{Must check:}\\
+     $\cdot$ Multi-roll decontamination\\
+     $\cdot$ Zeroth-order confusion\\
+     $\cdot$ High slitless background\\
+     $\cdot$ Extended self-blending};
+
+  % Row 5: Universal Commissioning Gate
+  \coordinate[below=0.8cm of k_cmd] (bot_mid);
+  \node[caution, text width=19.2cm, anchor=north] (gate) at (bot_mid)
+    {\textbf{Universal commissioning gate (Sep--Dec 2026 data):}
+     Verify post-final-focus date (after Oct 12), check Nov 1--5 AMS thermal bump and Nov 20 dryout window,
+     cast L2 \texttt{float16} variance arrays to \texttt{float32}, and inspect for rare 128-px channel dropouts and \texttt{WFI18} bottom residuals.};
+
+  % Connections
+  \coordinate[below=0.45cm of root] (bus);
+  \draw[line width=0.7pt, draw=black!70] (root.south) -- (bus);
+  \foreach \k in {lsb, comp, cmd, sbf, grism} {
+    \draw[flow] (bus) -| (c_\k.north);
+    \draw[flow] (c_\k.south) -- (l_\k.north);
+    \draw[flow] (l_\k.south) -- (k_\k.north);
+    \draw[cautionflow] (k_\k.south) -- (k_\k.south |- gate.north);
+  }
+\end{tikzpicture}
+\end{document}
