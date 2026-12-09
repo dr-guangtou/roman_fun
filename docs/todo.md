@@ -70,11 +70,35 @@ specifications* from *current commissioning-release reality*. No large ASDF down
 
 ---
 
-## Stage 2 — Hands-On Archive, ASDF & Cutout Demos (Next — Pending User Review & Interview)
+## Stage 2 — Hands-On Archive, ASDF, Systematics QA & Science Demos (In Progress)
 
-- [ ] Interview user on Stage 2 target selection (e.g., `NGC 1316` / `Abell 3128` Dataset F, `NGC 300` Dataset I, `EDFS_a` Dataset A, `M13` Dataset L, or `LMC` Dataset Q).
-- [ ] Add `roman-datamodels`, `astroquery >= 0.4.12`, `astrocut`, `pyarrow`, `stpsf`, `astropy`, `matplotlib`, `cmcrameri` to `pyproject.toml` via `uv`.
-- [ ] Build and verify resilient offline + MAST `(RA, Dec)` coverage checker, L4 Parquet cross-matcher, and full science-ready cutout bundle (`ASDFCutout(..., lite=False)` + empirical ePSF + `stpsf`) on real commissioning data under `/Users/shuang/data/roman/downloads/`.
+**Targets**: **NGC 1316 (Fornax A, Dataset F, PIDs `1059–1061`)** + **NGC 300 (Dataset I, PID `1089`, Nov 5)**.
+**Cache policy**: Full multi-band L2 + L3 + L4 local cache under `/Users/shuang/data/roman/downloads/`
+(validated on a single file first, S3-backed, SHA-256 manifest in `/Users/shuang/data/roman/manifests/`).
+
+### Phase 2A — Environment & Branch Setup
+- [x] Merge `task/stage1_knowledge_base` into `main` (`457f162`) and branch `task/stage2_archive_and_asdf_demos`.
+- [ ] Verify free disk space (`700 GiB` free) and install `roman-datamodels`, `astroquery>=0.4.12`, `astrocut`, `pyarrow`, `astropy`, `numpy`, `scipy`, `matplotlib`, `cmcrameri`, `photutils`, `s3fs`, `stpsf` via `uv`.
+
+### Phase 2B — Coverage Checker & Live Target Discovery
+- [ ] Build `scripts/check_roman_coverage.py` (instant offline L1 grid + timeout-resilient `MastMissions(mission='roman_wfi')` with `program_category='COM'`).
+- [ ] Discover and catalog all available L2 (`_cal.asdf` imaging + `G150` grism), L3 (`_coadd.asdf`), and L4 (`_cat.parquet`, `_segm.asdf`) products for `NGC 1316` and `NGC 300` into `records/stage2_ngc1316_products.csv` and `records/stage2_ngc300_products.csv`.
+
+### Phase 2C — Single-File Validation & Multi-Band AWS S3 Cache
+- [ ] Sub-minute single-file validation: inspect live `_cal.asdf`, `_coadd.asdf`, and `_cat.parquet` schemas/dtypes (`float16` check, `pyarrow` vs. `astroquery` Parquet metadata, and `ASDFCutout(..., lite=False)`).
+- [ ] Build `scripts/fetch_stage2_targets.py` and cache multi-band L2 + L3 + L4 products for `NGC 1316` and `NGC 300` under `/Users/shuang/data/roman/downloads/` with SHA-256 manifest.
+
+### Phase 2D — Cutout Bundler & Commissioning Systematics QA
+- [ ] Build `scripts/make_roman_cutout_bundle.py` (science + `float32`-cast variance/err + DQ/weight/context + empirical ePSF + `stpsf` baseline + cross-matched Parquet catalog).
+- [ ] Run `scripts/run_stage2_systematics_qa.py` measuring `data` vs. `data + dumo`, full-SCA sky flatness & `ref_pix` horizontal banding, empirical PSF FWHM & BFE width-vs-flux (including Nov 5 AMS thermal bump check on `NGC 300`), and 2D sky noise power spectrum $P_1(k)$ (L2 IPC tilt vs. L3 Drizzle correlation). Save `records/stage2_systematics_qa.csv` and PNG QA figures in `figures/stage2/`.
+
+### Phase 2E — Exploratory Science Demos
+- [ ] `NGC 1316` demo (`scripts/demo_ngc1316_lsb_gc_grism.py`): multi-band LSB shell/dust gallery & radial surface-brightness profiles, GC/UCD candidate size–color diagnostic, and L2 `G150` grism 2D dispersed stamp inspection.
+- [ ] `NGC 300` demo (`scripts/demo_ngc300_cmd_pixelcmd.py`): multi-band (`F062, F158, F184`) resolved-star gallery, preliminary resolved CMD, and PSF-matched pixel-CMD comparing disk, halo, and empty-sky noise scatter.
+
+### Phase 2F — Stage 2 Documentation, Evidence Upgrade & Review Gate
+- [ ] Author `docs/demos/` pages embedding visually verified PNG figures, update `docs/archive/`, `docs/systematics/`, `docs/science/`, `docs/index.md`, and upgrade `docs/evidence/index.md` with live measured claims.
+- [ ] Complete 7-mode integrity review and pass `ruff`, `build_flowcharts.py`, `sphinx-build -E -W --keep-going`, and `audit_docs_html.py`.
 
 ## Stage 3 — Reusable Roman Agent Skills (Future)
 
