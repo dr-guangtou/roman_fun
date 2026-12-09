@@ -1,0 +1,26 @@
+# retrieved_utc=2026-12-09T16:41Z source=github_api
+category,repository,url,latest_release,pushed_utc,stars,role_for_roman_wfi
+official_stsci,spacetelescope/romancal,https://github.com/spacetelescope/romancal,1.2.0,2026-12-08T21:31:31Z,57,Official Roman WFI Exposure and Mosaic calibration pipeline
+official_stsci,spacetelescope/roman_datamodels,https://github.com/spacetelescope/roman_datamodels,1.2.0,2026-12-08T20:53:16Z,18,ASDF data model classes for L1-L4 WFI products
+official_stsci,spacetelescope/rad,https://github.com/spacetelescope/rad,1.2.0,2026-12-07T22:58:21Z,19,Roman Attribute Dictionary (ASDF schemas for processing and archive)
+official_stsci,spacetelescope/stpsf,https://github.com/spacetelescope/stpsf,2.3.1,2026-12-01T10:36:33Z,23,Space Telescope PSF simulation tool (successor to WebbPSF for Roman WFI)
+official_stsci,spacetelescope/romanisim,https://github.com/spacetelescope/romanisim,v0.16.1,2026-12-07T19:56:55Z,33,Roman WFI image and ramp simulator
+official_stsci,spacetelescope/roman_notebooks,https://github.com/spacetelescope/roman_notebooks,main,2026-12-09T14:22:25Z,27,Official STScI tutorials for MAST access, ASDF, cutouts, catalogs, grism, STPSF
+official_stsci,spacetelescope/slitlessutils,https://github.com/spacetelescope/slitlessutils,2.0.0,2026-12-07T22:57:33Z,8,Slitless spectroscopy simulation and spectral extraction
+official_stsci,spacetelescope/astrocut,https://github.com/spacetelescope/astrocut,main,2026-11-13T19:52:26Z,35,MAST cutout engine (including Roman ASDF cutout support)
+official_stsci,spacetelescope/crds,https://github.com/spacetelescope/crds,main,2026-12-03T22:42:16Z,13,Calibration Reference Data System for HST, JWST, and Roman
+official_stsci,spacetelescope/roman-wfi-reference-pipeline,https://github.com/spacetelescope/roman-wfi-reference-pipeline,main,2026-11-30T17:50:48Z,9,WFI CRDS reference file creation pipeline
+official_stsci,spacetelescope/roman-data-workshop,https://github.com/spacetelescope/roman-data-workshop,main,2026-12-02T16:28:14Z,8,STScI Roman data workshop materials
+official_stsci,spacetelescope/roman-technical-information,https://github.com/spacetelescope/roman-technical-information,main,2025-08-20T17:42:37Z,13,Official WFI filter transmission curves, detector tables, and technical files
+pit_hlis,Roman-HLIS-Cosmology-PIT/pyimcom,https://github.com/Roman-HLIS-Cosmology-PIT/pyimcom,main,2026-12-03T05:24:11Z,14,IMCOM oversampled coaddition with controlled target PSF and noise covariance
+pit_hlis,Roman-HLIS-Cosmology-PIT/solid-waffle,https://github.com/Roman-HLIS-Cosmology-PIT/solid-waffle,main,2026-12-09T04:00:12Z,10,HxRG detector flat correlation analysis (IPC, BFE, gain, nonlinearity)
+pit_hlis,Roman-HLIS-Cosmology-PIT/romanimpreprocess,https://github.com/Roman-HLIS-Cosmology-PIT/romanimpreprocess,main,2026-12-08T21:26:57Z,3,Preprocessing of Roman WFI images prior to IMCOM/coaddition
+pit_hlis,Roman-HLIS-Cosmology-PIT/psf-fomo,https://github.com/Roman-HLIS-Cosmology-PIT/psf-fomo,main,2026-12-08T03:59:04Z,1,PSF fitting, modeling, and moments validation for Roman HLIS
+pit_hlis,Roman-HLIS-Cosmology-PIT/PSFSim,https://github.com/Roman-HLIS-Cosmology-PIT/PSFSim,main,2026-12-09T16:20:17Z,4,Roman PSF simulation utilities for HLIS
+pit_hlis,Roman-HLIS-Cosmology-PIT/sub_pixel_response,https://github.com/Roman-HLIS-Cosmology-PIT/sub_pixel_response,main,2026-12-01T12:12:27Z,0,Sub-pixel H4RG-10 detector response modeling
+pit_hlis,Roman-HLIS-Cosmology-PIT/RomanChromaticPSF,https://github.com/Roman-HLIS-Cosmology-PIT/RomanChromaticPSF,main,2025-08-28T20:16:42Z,0,Chromatic PSF modeling for Roman WFI broad filters
+pit_grs,roman-grs-pit/roman_disperser,https://github.com/roman-grs-pit/roman_disperser,main,2026-12-07T20:05:27Z,4,Roman Galaxy Redshift Survey PIT grism dispersion and simulation tool
+pit_grs,roman-grs-pit/roman_disperser_tutorials_2026,https://github.com/roman-grs-pit/roman_disperser_tutorials_2026,main,2026-08-21T15:48:59Z,2,Tutorials for Roman GRS-PIT grism dispersion tool
+pit_sn,Roman-Supernova-PIT/phrosty,https://github.com/Roman-Supernova-PIT/phrosty,main,2026-12-08T18:37:47Z,9,Difference-imaging photometry for Roman time-domain observations
+pit_sn,Roman-Supernova-PIT/snappl,https://github.com/Roman-Supernova-PIT/snappl,main,2026-12-09T03:32:53Z,1,Photometry utilities for Roman Supernova PIT
+community,gbrammer/grizli,https://github.com/gbrammer/grizli,main,2026-12-07T17:22:45Z,96,Grism redshift and line analysis software (HST/JWST/Roman slitless)
