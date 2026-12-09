@@ -1,0 +1,96 @@
+% Roman WFI data reduction pipeline (romancal v1.2.0 imaging + SSC GDPS spectroscopy).
+% Sources: RDox Exposure Pipeline, Mosaic Pipeline, WFI Data Levels and Products,
+% and Wide Field Spectroscopy Pipelines (retrieved 2026-12-09).
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{
+    stepbox/.style={process, text width=4.4cm, minimum height=14mm, font=\footnotesize},
+    prodbox/.style={output, text width=4.4cm, minimum height=14mm, font=\footnotesize},
+    warnbox/.style={caution, text width=13.6cm, font=\footnotesize, align=flush left},
+    specbox/.style={decision, text width=6.4cm, minimum height=14mm, font=\footnotesize},
+  }
+
+  % Row 1: L1 Input
+  \node[input, text width=11.4cm] (l1)
+    {\textbf{Level 1 uncalibrated ramp (\texttt{\_uncal.asdf})}\\
+     18 H4RG-10 SCAs $\cdot$ \texttt{uint16} \texttt{data} ($N_{\rm res}\times 4096\times 4096$, DN) + \texttt{amp33} + \texttt{\_gw}/\texttt{\_face}};
+
+  % Row 2: Exposure Pipeline (Stage 1: Detector, Ramp, WCS)
+  \node[stepbox, below=0.9cm of l1] (ramp)
+    {\textbf{Ramp Fit \& Jump Detection}\\
+     Up-the-ramp slope (DN/s)\\
+     Cosmic-ray jumps + \texttt{chisq}\\
+     Computes \texttt{dumo} (\texttt{float16})};
+
+  \node[stepbox, left=0.55cm of ramp] (det)
+    {\textbf{Exposure Pipeline (Detector)}\\
+     DQInit $\cdot$ Saturation $\cdot$ RefPix\\
+     DarkDecay $\cdot$ WFI18 $\cdot$ Linearity\\
+     DarkCurrent (CRDS refs)};
+
+  \node[stepbox, right=0.55cm of ramp] (wcs)
+    {\textbf{WCS Assignment (\texttt{gwcs})}\\
+     Distortion CRDS model\\
+     Last step for spectroscopy\\
+     (Imaging adds Flat + Photom)};
+
+  % Row 3: Level 2 Product
+  \node[prodbox, text width=11.4cm, below=0.9cm of ramp] (l2)
+    {\textbf{Level 2 calibrated rate image (\texttt{\_cal.asdf})}\\
+     \texttt{data} (\texttt{float32}, DN/s, $4088\times 4088$) $\cdot$ \texttt{dq} (\texttt{uint32}) $\cdot$
+     \texttt{err}/\texttt{var\_*}/\texttt{dumo} (\texttt{float16})\\
+     Imaging runs SourceCatalog + TweakReg (Gaia alignment $\rightarrow$ \texttt{\_wcs.asdf})};
+
+  % Row 4: Split between Imaging Mosaic Pipeline (left) and Spectroscopy GDPS (right)
+  \coordinate[below=0.45cm of l2] (split);
+
+  \node[stepbox, text width=6.4cm, below left=0.55cm and 0.4cm of split] (mosaic)
+    {\textbf{Mosaic Pipeline (\texttt{romancal} v1.2.0, Imaging)}\\
+     \texttt{Flux} (DN/s $\rightarrow$ MJy/sr) $\rightarrow$ \texttt{SkyMatch} (\texttt{Match}, \texttt{match\_down})\\
+     $\rightarrow$ \texttt{OutlierDetection} $\rightarrow$ \texttt{Resample} (Drizzle, \texttt{pixfrac}=1.0)\\
+     Projected onto $5000\times 5000$ Skycell tessellation};
+
+  \node[specbox, below right=0.55cm and 0.4cm of split] (gdps)
+    {\textbf{Wide Field Spectroscopy (SSC / GDPS)}\\
+     Requires L3 direct images + L4 catalog ($\ge 2$ filters advised)\\
+     \texttt{G2DP}: WCSUpdate $\rightarrow$ FlatField $\rightarrow$ Bkgd\_Large\\
+     $\rightarrow$ ContamIdentify $\rightarrow$ Decontamination $\rightarrow$ 1DExtract $\rightarrow$ Coadd};
+
+  % Row 5: L3 & L4 Outputs
+  \node[prodbox, text width=6.4cm, below=0.75cm of mosaic] (l3l4_img)
+    {\textbf{Level 3 \& 4 Imaging Products}\\
+     \texttt{\_coadd.asdf} (MJy/sr, \texttt{float32}: \texttt{data}, \texttt{err}, \texttt{weight}, \texttt{context}, \texttt{var\_*})\\
+     \texttt{\_cat.parquet} (nJy, AB mag, Kron/aper/PSF) + \texttt{\_segm.asdf}};
+
+  \node[prodbox, text width=6.4cm, below=0.75cm of gdps] (l4_spec)
+    {\textbf{Level 4 Spectral Products}\\
+     Flux-calibrated 1D/2D spectra and spectral catalogs\\
+     \textit{Commissioning note (2026-12-08): only L1/L2}\\
+     \textit{spectroscopic products currently in MAST}};
+
+  % Row 6: Science Caution Strip anchored below lowest of Row 5
+  \coordinate (row5_bottom) at (0, -10.8);
+  \path (l3l4_img.south) -- (l4_spec.south) coordinate[midway] (row5_mid);
+  \node[warnbox, below=0.85cm of row5_mid] (caution)
+    {\textbf{Critical science touchpoints for LSB, CMD, and SBF / pixel-CMD workflows}\\
+     1. Cast L2 \texttt{float16} \texttt{err}/\texttt{var\_*}/\texttt{dumo} to \texttt{float32}/\texttt{float64} before arithmetic;
+     commissioning 0.1\,Hz jitter may require \texttt{data + dumo}.\\
+     2. L3 \texttt{SkyMatch} can bias faint galaxy halos; L3 \texttt{Resample} (Drizzle) correlates pixel noise, directly affecting SBF and pixel-CMD variance.\\
+     3. Crowded-field CMD photometry and SBF/IMCOM pipelines should start from unresampled L2 \texttt{\_cal.asdf} exposures.};
+
+  % Connections
+  \draw[flow] (l1.south) -- ++(0, -0.35) -| (det.north);
+  \draw[flow] (det.east) -- (ramp.west);
+  \draw[flow] (ramp.east) -- (wcs.west);
+  \draw[flow] (wcs.south) -- ++(0, -0.35) -| (l2.north);
+  \draw[line width=0.7pt, draw=black!70] (l2.south) -- (split);
+  \draw[flow] (split) -| (mosaic.north);
+  \draw[flow] (split) -| (gdps.north);
+  \draw[flow] (mosaic.south) -- (l3l4_img.north);
+  \draw[flow] (gdps.south) -- (l4_spec.north);
+  \draw[cautionflow] (l3l4_img.south) -- (l3l4_img.south |- caution.north);
+  \draw[cautionflow] (l4_spec.south) -- (l4_spec.south |- caution.north);
+\end{tikzpicture}
+\end{document}
