@@ -196,15 +196,16 @@ def main() -> None:
             c
             for c in [
                 "fileSetName",
-                "dataProductLevel",
-                "datasetCategory",
+                "dataset_category",
+                "productLevel",
                 "program",
-                "opticalElement",
-                "exposureType",
-                "targetName",
-                "exposureTime",
-                "startTime",
-                "skycellName",
+                "optical_element",
+                "exposure_type",
+                "detector",
+                "exposure_time",
+                "visit_start_time",
+                "calibration_software_version",
+                "ang_sep",
             ]
             if c in table.colnames
         ]

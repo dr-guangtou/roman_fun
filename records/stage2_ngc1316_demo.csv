@@ -1,0 +1,6 @@
+# generated_by=scripts/demo_ngc1316_lsb_gc_grism.py date=2026-12-09
+band,pixel_scale_arcsec,sky_sigma_mjy_sr,mu_1sig_px_ab,mu_10arcsec_ab,mu_60arcsec_ab,mu_100arcsec_ab
+F062,0.05498,0.05754,23.57,17.67,20.58,21.58
+F146,0.05498,0.14034,22.6,16.58,19.6,20.63
+F158,0.05498,0.1674,22.41,16.39,19.42,20.44
+F213,0.05498,0.14099,22.6,16.53,19.59,20.62
