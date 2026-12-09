@@ -70,35 +70,47 @@ specifications* from *current commissioning-release reality*. No large ASDF down
 
 ---
 
-## Stage 2 — Hands-On Archive, ASDF, Systematics QA & Science Demos (In Progress)
+## Stage 2 — Hands-On Archive, ASDF, Systematics QA & Science Demos (Completed `2026-12-09`)
 
-**Targets**: **NGC 1316 (Fornax A, Dataset F, PIDs `1059–1061`)** + **NGC 300 (Dataset I, PID `1089`, Nov 5)**.
-**Cache policy**: Full multi-band L2 + L3 + L4 local cache under `/Users/shuang/data/roman/downloads/`
-(validated on a single file first, S3-backed, SHA-256 manifest in `/Users/shuang/data/roman/manifests/`).
+**Targets**: **NGC 1316 (Fornax A, Dataset F, PID `1060`)** + **NGC 300 (Dataset I, PID `1089`, Nov 5)** + **Abell 3128 (Dataset F, PID `1061`, `G150` grism)**.
+**Cache policy**: Full multi-band L2 + L3 + L4 local cache (`26` files, `6.05 GB`, SHA-256 verified)
+under `/Users/shuang/data/roman/downloads/` (manifest: `/Users/shuang/data/roman/manifests/stage2_downloads_manifest.csv`).
 
 ### Phase 2A — Environment & Branch Setup
 - [x] Merge `task/stage1_knowledge_base` into `main` (`457f162`) and branch `task/stage2_archive_and_asdf_demos`.
-- [ ] Verify free disk space (`700 GiB` free) and install `roman-datamodels`, `astroquery>=0.4.12`, `astrocut`, `pyarrow`, `astropy`, `numpy`, `scipy`, `matplotlib`, `cmcrameri`, `photutils`, `s3fs`, `stpsf` via `uv`.
+- [x] Verify free disk space (`700 GiB` free), install `roman-datamodels`, `astroquery==0.4.12`, `astrocut==1.5.1`, `pyarrow`, `astropy`, `numpy`, `scipy`, `matplotlib`, `cmcrameri`, `photutils==3.1.1`, `s3fs`, `stpsf==2.3.1` via `uv`, mark `.venv` `com.dropbox.ignored`, and download STPSF reference files to `/Users/shuang/data/stpsf-data`.
 
 ### Phase 2B — Coverage Checker & Live Target Discovery
-- [ ] Build `scripts/check_roman_coverage.py` (instant offline L1 grid + timeout-resilient `MastMissions(mission='roman_wfi')` with `program_category='COM'`).
-- [ ] Discover and catalog all available L2 (`_cal.asdf` imaging + `G150` grism), L3 (`_coadd.asdf`), and L4 (`_cat.parquet`, `_segm.asdf`) products for `NGC 1316` and `NGC 300` into `records/stage2_ngc1316_products.csv` and `records/stage2_ngc300_products.csv`.
+- [x] Build `scripts/check_roman_coverage.py` (instant offline L1 grid + timeout-resilient `MastMissions(mission='roman_wfi')` with `program_category='COM'`).
+- [x] Discover and catalog all available L1/L2/L3/L4 products for `NGC 1316` (`880` datasets), `NGC 300` (`276` datasets), and `Abell 3128` (`1,265` datasets incl. `148` `GRISM` datasets) into `/Users/shuang/data/roman/manifests/mast_*_datasets.csv` and `records/stage2_target_inventory.csv`.
 
 ### Phase 2C — Single-File Validation & Multi-Band AWS S3 Cache
-- [ ] Sub-minute single-file validation: inspect live `_cal.asdf`, `_coadd.asdf`, and `_cat.parquet` schemas/dtypes (`float16` check, `pyarrow` vs. `astroquery` Parquet metadata, and `ASDFCutout(..., lite=False)`).
-- [ ] Build `scripts/fetch_stage2_targets.py` and cache multi-band L2 + L3 + L4 products for `NGC 1316` and `NGC 300` under `/Users/shuang/data/roman/downloads/` with SHA-256 manifest.
+- [x] Sub-minute single-file validation: inspected live `_cal.asdf`, `_coadd.asdf`, and `_cat.parquet` schemas/dtypes (discovering `0.055"/px` L3 pixel scale, L2 `dq2` / absent `var_rnoise`, L3 absent `var_sky`, un-suffixed Prompt L4 Parquet schema, and local vs. remote `ASDFCutout(lite=False)` speed).
+- [x] Build `scripts/fetch_stage2_targets.py` and cache `26` multi-band L2 + L3 + L4 products (`6.05 GB`, SHA-256 verified) directly from `s3://stpubdata/roman/public/` in `5m 18s` (`12–29 MB/s`).
 
 ### Phase 2D — Cutout Bundler & Commissioning Systematics QA
-- [ ] Build `scripts/make_roman_cutout_bundle.py` (science + `float32`-cast variance/err + DQ/weight/context + empirical ePSF + `stpsf` baseline + cross-matched Parquet catalog).
-- [ ] Run `scripts/run_stage2_systematics_qa.py` measuring `data` vs. `data + dumo`, full-SCA sky flatness & `ref_pix` horizontal banding, empirical PSF FWHM & BFE width-vs-flux (including Nov 5 AMS thermal bump check on `NGC 300`), and 2D sky noise power spectrum $P_1(k)$ (L2 IPC tilt vs. L3 Drizzle correlation). Save `records/stage2_systematics_qa.csv` and PNG QA figures in `figures/stage2/`.
+- [x] Build and validate `scripts/make_roman_cutout_bundle.py` (native `cutout.asdf`, `float32`-cast `cutout_science.fits`, empirical ePSF, `stpsf` baseline, and cross-matched Parquet catalog; `17.13 s` end-to-end on `NGC 1316` L3 `F158`).
+- [x] Run `scripts/run_stage2_systematics_qa.py` measuring `WFI18` bottom rows & banding, `dumo` tails, empirical PSF FWHM across `14` L2/L3 images (directly detecting the Nov 5 AMS thermal bump on `NGC 300` and L3 Drizzle broadening), and matched-sky-$k$ 2D noise power spectra $P_1(k)$ + covariance inflation (`records/stage2_systematics_qa.csv`, `records/stage2_psf_qa.csv`, `records/stage2_noise_power_spectrum.csv`, `figures/stage2/qa_*.png`).
 
 ### Phase 2E — Exploratory Science Demos
-- [ ] `NGC 1316` demo (`scripts/demo_ngc1316_lsb_gc_grism.py`): multi-band LSB shell/dust gallery & radial surface-brightness profiles, GC/UCD candidate size–color diagnostic, and L2 `G150` grism 2D dispersed stamp inspection.
-- [ ] `NGC 300` demo (`scripts/demo_ngc300_cmd_pixelcmd.py`): multi-band (`F062, F158, F184`) resolved-star gallery, preliminary resolved CMD, and PSF-matched pixel-CMD comparing disk, halo, and empty-sky noise scatter.
+- [x] `NGC 1316` & `Abell 3128` demo (`scripts/demo_ngc1316_lsb_gc_grism.py`): multi-band dust-to-NIR cutouts, $R^{1/4}$ SB profiles, `591`-source L4 Parquet GC/UCD diagnostic, and matched L2 `F158` vs. `G150` grism inspection (`records/stage2_ngc1316_demo.csv`, `figures/stage2/demo_ngc1316_lsb_and_gc.png`, `figures/stage2/demo_abell3128_g150_grism.png`).
+- [x] `NGC 300` demo (`scripts/demo_ngc300_cmd_pixelcmd.py`): `22"` resolved disk zoom (`5" = 48 pc`), `15,247`-star resolved CMD, and PSF-matched inner-disk vs. outer-disk/halo pixel-CMD (`+0.958 mag` color shift; `records/stage2_ngc300_demo.csv`, `figures/stage2/demo_ngc300_cmd_and_pixelcmd.png`).
 
 ### Phase 2F — Stage 2 Documentation, Evidence Upgrade & Review Gate
-- [ ] Author `docs/demos/` pages embedding visually verified PNG figures, update `docs/archive/`, `docs/systematics/`, `docs/science/`, `docs/index.md`, and upgrade `docs/evidence/index.md` with live measured claims.
-- [ ] Complete 7-mode integrity review and pass `ruff`, `build_flowcharts.py`, `sphinx-build -E -W --keep-going`, and `audit_docs_html.py`.
+- [x] Author `docs/demos/` (`index.md`, `systematics_qa.md`, `ngc1316_demo.md`, `ngc300_demo.md`), sync `docs/index.md`, `docs/reduction/index.md`, `docs/archive/index.md`, `docs/lessons.md`, and upgrade `docs/evidence/index.md` (`R017`–`R024`).
+- [x] Complete 7-mode integrity review below and pass `ruff`, `build_flowcharts.py`, `sphinx-build -E -W --keep-going`, and `audit_docs_html.py`.
+
+### Stage 2 Completion Review & 7-Mode Integrity Gate (`2026-12-09`)
+
+| Mode | Status | Verification summary |
+| --- | --- | --- |
+| 1. Implementation bug | `CLEAR` | Dynamic `meta.wcsinfo.pixel_scale` fixed `0.11"` vs. `0.055"` L3 bug across all 4 scripts; `photutils 3.1.1` `x_centroid` and un-suffixed L4 Parquet columns fixed; every PNG visually inspected via `read_file`; `ruff`, `sphinx-build -E -W --keep-going`, and `audit_docs_html.py` pass cleanly. |
+| 2. Hallucinated citation | `CLEAR` | Every MAST dataset ID, S3 URI, CRDS context (`roman_0104.pmap`), `romancal 1.2.0` metadata value, and SHA-256 hash recorded directly from live files in `/Users/shuang/data/roman/manifests/stage2_downloads_manifest.csv`. |
+| 3. Hallucinated result | `CLEAR` | Every Stage 2 table and claim (`R017`–`R024`) transcribed verbatim from script-generated CSVs (`records/stage2_*.csv`) produced directly from the 26 cached ASDF/Parquet files. |
+| 4. Shortcut reliance | `CLEAR` | Tested full end-to-end execution (MAST discovery → S3 fetch → `ASDFCutout(lite=False)` → `roman_datamodels` → `stpsf` → `pyarrow` Parquet cross-match) rather than relying on documentation examples. |
+| 5. Bug-as-insight reframing | `CLEAR` | Caught our own hardcoded-`0.11"/px` L3 bug when L3 PSFs appeared `~350 mas` and verified `wcsinfo.pixel_scale = 0.055"/px` directly in ASDF metadata instead of misinterpreting the bug as anomalous Drizzle broadening. |
+| 6. Methodology fabrication | `CLEAR` | Clearly distinguished quick-look L4 `SourceCatalog` CMD (`15,247` stars) and single-skycell `NGC 1316` profiles from publication crowded-field PSF photometry (`crowdphot`/DOLPHOT) and multi-skycell LSB background mosaics. |
+| 7. Frame-lock | `CLEAR` | Flagged live commissioning limits directly from our data: single `4.58'` skycells cannot reach blank sky on `NGC 1316`, Nov 5 `NGC 300` has `+23%` wider `F062` PSF, L3 Drizzle inflates correlated sky noise `4.7–7.5×`, and `G150` is L1/L2-only with `2.6–2.9×` higher background. |
 
 ## Stage 3 — Reusable Roman Agent Skills (Future)
 

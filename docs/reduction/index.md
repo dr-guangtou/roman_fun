@@ -82,6 +82,28 @@ and `lz4` (or install those three packages directly for minimal read-only inspec
 | `var_rnoise` | `MJy² / sr²` | `float32` | `(5000, 5000)` | Resampled read-noise variance |
 | `var_sky` | `MJy² / sr²` | `float32` | `(5000, 5000)` | Background/sky variance |
 
+:::{important}
+**Live Stage 2 schema verification (`2026-12-09`, `romancal 1.2.0`, CRDS `roman_0104.pmap`)**:
+Direct inspection of `26` real commissioning L2, L3, and L4 files ({doc}`../demos/index`) reveals
+four concrete differences between RDox baseline tables and live commissioning products:
+
+1. **L2 `_cal.asdf` (`~215 MB`)**: Contains `data` (`float32`), `dq` **plus an extra `dq2`**
+   (`uint32`), and `float16` `err`, `var_poisson`, `chisq`, `dumo`; **`var_rnoise` and `var_flat`
+   are not present** as separate arrays on commissioning L2 files. Photometric zero-point metadata
+   (`meta.photometry.conversion_megajanskys`) carries a `~5.85%` commissioning calibration
+   uncertainty (e.g., `0.5884 ± 0.0344` in `F158`).
+2. **L3 `_coadd.asdf` (`~507 MB`)**: Sampled at **`0.05498–0.05500"/px`** (`pixel_scale_ratio =
+   0.5036`, so each `5000 × 5000` skycell spans **`4.58' × 4.58'`**, NOT `9.17' × 9.17'`).
+   Contains `float32` `data`, `err`, `weight`, `var_poisson`, `var_rnoise`, and `uint32` `context`
+   (`(2, 5000, 5000)` for 44 input frames); **`var_sky` is not present**.
+3. **Single-band Prompt L4 `_cat.parquet`**: Contains **`80` un-suffixed column names**
+   (`kron_abmag`, `psf_flux`, `aper01..16_flux`, `fwhm`, `ellipticity`, `is_extended`,
+   `image_flags`, `image_flags2`, `dust_ebv`) rather than the multi-band `_<band>_` Data Release
+   naming in RDox Table 10, plus `120+` `roman.meta.*` keys preserved by `pyarrow`.
+4. **L2 `G150` grism `_cal.asdf`**: Confirmed `flat_field = SKIPPED` and L1/L2-only in MAST
+   ({doc}`../demos/ngc1316_demo`).
+:::
+
 ### Level-4 Source Catalog (`_cat.parquet`) and Segmentation (`_segm.asdf`)
 
 The Level-4 imaging catalog (`_cat.parquet`) provides `74` standardized column families (RDox `WFI

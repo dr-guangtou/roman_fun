@@ -7,9 +7,9 @@ commissioning traffic?
 :::{note}
 **Epistemic & verification tag**: Interfaces, APIs, and known access issues below are verified
 verbatim from the **MAST Roman Archive Manual**, RDox (`Roman Data Access FAQ`, `Known Issues in
-Accessing Roman Data`, `Cloud Access`), and official STScI `roman_notebooks` (`2026-12-09`). Live
-read-only endpoint latency was measured on `2026-12-09`; full `astroquery` / `ASDFCutout`
-execution and ASDF downloads are scheduled for **Stage 2**.
+Accessing Roman Data`, `Cloud Access`), and official STScI `roman_notebooks`, **and verified live
+in Stage 2 (`2026-12-09`)** via `astroquery 0.4.12`, `s3fs`, `pyarrow`, `roman-datamodels 1.2.0`,
+and `astrocut 1.5.1` on `26` real commissioning files (`6.05 GB`; see {doc}`../demos/index`).
 :::
 
 ```{figure} ../../figures/flowcharts/roman_archive_access_workflow.png
@@ -75,7 +75,27 @@ From RDox `Known Issues in Accessing Roman Data`:
 
 ---
 
-## 3. Practical Recipes (*Documented — Stage 2 Live Verification*)
+## 3. Practical Recipes (*Verified Live in Stage 2, `2026-12-09`*)
+
+:::{tip}
+**Stage 2 live archive lessons (`scripts/check_roman_coverage.py`, `scripts/fetch_stage2_targets.py`,
+`scripts/make_roman_cutout_bundle.py`)**:
+
+- **Deterministic public AWS S3 URI**: Every public commissioning product lives at
+  `s3://stpubdata/roman/public/{pid}/{L2|L3|L4}/{filename}` (anonymous `s3fs`), sustaining
+  **`12–29 MB/s`** (`6.05 GB` downloaded and SHA-256 verified in `5m 18s`) with zero MAST HTTP
+  timeouts.
+- **`get_cloud_uri_map` flag constraint**: Pass `full_url=False, include_bucket=True` for `s3://`
+  URIs, or `full_url=True, include_bucket=False` for HTTPS URLs (setting both `True` raises
+  `InvalidQueryError` in `astroquery 0.4.12`).
+- **Local vs. off-cloud `ASDFCutout(..., lite=False)`**: Off-cloud remote HTTPS `lite=False`
+  cutouts on `507 MB` L3 `_coadd.asdf` files stall (>60 s); download once via `s3fs` and run
+  `ASDFCutout(local_path, coords, cutout_size=..., lite=False)` locally (`0.33 s` on L2, `~1 s` on
+  L3; complete science bundle + empirical PSF + STPSF + Parquet match in `17.1 s`).
+- **Single-band Prompt L4 Parquet schema**: Live commissioning `_cat.parquet` files use un-suffixed
+  column names (`kron_abmag`, `psf_flux`, `is_extended`, `image_flags`) rather than `_<band>_`
+  suffixes.
+:::
 
 ### A. Check Whether `(RA, Dec)` Is Covered & Inspect Depth / Footprint
 
@@ -106,7 +126,7 @@ results = missions.query_region(
 :::{tip}
 **Handling heavy MAST traffic and timeouts**: Wrap every `MastMissions` call in bounded retries
 with exponential backoff (`timeout=30–60 s`), filter to narrow sky regions or explicit Program IDs
-first, cache query result tables locally under `/Users/shuang/data/roman/`, and resolve S3 URIs
+first, cache query result tables locally under `$ROMAN_DATA_DIR/`, and resolve S3 URIs
 via `get_cloud_uri_map` so bulk pixel/catalog access runs directly against `s3://stpubdata/roman/`
 rather than MAST HTTP downloads.
 :::
