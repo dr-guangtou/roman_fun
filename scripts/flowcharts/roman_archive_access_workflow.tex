@@ -1,0 +1,84 @@
+% Resilient Roman WFI archive discovery and science-ready cutout bundle workflow.
+% Sources: MAST Roman Archive Manual, RDox Data Access FAQ, roman_cutouts.ipynb,
+% and Chun-Hao To L1 commissioning footprint tool (verified 2026-12-09).
+\documentclass[border=6pt]{standalone}
+\input{flowchart_style}
+\begin{document}
+\begin{tikzpicture}
+  \tikzset{
+    stepbox/.style={process, text width=5.4cm, minimum height=14mm, font=\footnotesize, align=flush left},
+    decbox/.style={decision, text width=5.4cm, minimum height=14mm, font=\footnotesize},
+    outbox/.style={output, text width=4.3cm, minimum height=15mm, font=\footnotesize, align=flush left},
+  }
+
+  % Row 1: Target input
+  \node[input, text width=11.4cm] (target)
+    {\textbf{Target coordinates \texttt{(RA, Dec)} or Commissioning Dataset ID}\\
+     Goal: verify Roman WFI coverage, depth, and retrieve a science-ready cutout bundle};
+
+  % Row 2: Two parallel discovery paths
+  \coordinate[below=0.45cm of target] (bus1);
+  \node[stepbox, below left=0.55cm and 0.45cm of bus1] (footprint)
+    {\textbf{Fast offline / visual coverage check}\\
+     Chun-Hao To L1 Footprint Tool (\texttt{258.2 deg$^2$})\\
+     Check filters, exposure time, program IDs,\\
+     and Rubin DP2 / Euclid DR1 / DESI overlap};
+
+  \node[stepbox, below right=0.55cm and 0.45cm of bus1] (mast)
+    {\textbf{MAST WFI query (\texttt{astroquery >= 0.4.12})}\\
+     \texttt{MastMissions(mission='roman\_wfi')}\\
+     Set \texttt{program\_category='COM'} or PIDs!\\
+     Use bounded retries + backoff (heavy traffic)};
+
+  % Row 3: Cloud URI resolution
+  \path (footprint.south) -- (mast.south) coordinate[midway] (mid2);
+  \node[decbox, text width=11.4cm, below=0.75cm of mid2] (s3)
+    {\textbf{Resolve AWS S3 cloud URIs (\texttt{s3://stpubdata/roman/})}\\
+     \texttt{missions.get\_cloud\_uri\_map(products, full\_url=True, include\_bucket=False)}\\
+     Bypasses MAST HTTP download timeouts and scales to Roman Research Nexus (RRN)};
+
+  % Row 4: Three parallel bundle components
+  \coordinate[below=0.45cm of s3] (bus2);
+  \node[outbox, below=0.6cm of bus2] (psf)
+    {\textbf{PSF model}\\
+     Empirical ePSF from isolated\\
+     stars on same SCA/skycell\\
+     (baseline: \texttt{stpsf} v2.3.1;\\
+     CRDS ePSF lacks jitter)};
+
+  \node[outbox, left=0.55cm of psf] (cutout)
+    {\textbf{Image, variance \& mask}\\
+     \texttt{ASDFCutout(uri, coords,}\\
+     \texttt{size, lite=False)}\\
+     Preserves \texttt{gwcs}, \texttt{err}, \texttt{dq},\\
+     \texttt{var\_*}, \texttt{weight}, \texttt{context}};
+
+  \node[outbox, right=0.55cm of psf] (catalog)
+    {\textbf{Catalog \& cross-match}\\
+     Stream \texttt{\_cat.parquet} via\\
+     \texttt{pyarrow} from S3 (full meta)\\
+     + \texttt{\_segm.asdf} or MAST\\
+     VO-TAP (\texttt{pyvo}) ADQL};
+
+  % Row 5: Caution strip
+  \node[caution, text width=14.0cm, below=0.8cm of psf] (warn)
+    {\textbf{MAST access caveats (2026-12-08):}
+     Never judge data quality from MAST PNG previews (stretched background noise) $\cdot$
+     \texttt{image\_median} metadata is currently L2 \texttt{DN/s} (not \texttt{MJy/sr}) $\cdot$
+     Always pass \texttt{lite=False} to \texttt{ASDFCutout} for science arrays and keep pixel budget $\le 10^8$.};
+
+  % Connections
+  \draw[line width=0.7pt, draw=black!70] (target.south) -- (bus1);
+  \draw[flow] (bus1) -| (footprint.north);
+  \draw[flow] (bus1) -| (mast.north);
+  \draw[flow] (footprint.south) -- ++(0, -0.35) -| (s3.north);
+  \draw[flow] (mast.south) -- ++(0, -0.35) -| (s3.north);
+  \draw[line width=0.7pt, draw=black!70] (s3.south) -- (bus2);
+  \draw[flow] (bus2) -| (cutout.north);
+  \draw[flow] (bus2) -- (psf.north);
+  \draw[flow] (bus2) -| (catalog.north);
+  \draw[cautionflow] (cutout.south) -- (cutout.south |- warn.north);
+  \draw[cautionflow] (psf.south) -- (psf.south |- warn.north);
+  \draw[cautionflow] (catalog.south) -- (catalog.south |- warn.north);
+\end{tikzpicture}
+\end{document}

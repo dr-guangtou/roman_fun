@@ -1,0 +1,15 @@
+# source_roman=RDox_2026-12-09 source_euclid=euclid_fun_DR1_Foundation_2026-11-12
+property,roman_wfi,euclid_vis_nisp,science_implication
+primary_mirror_diameter_m,2.4,1.2,Roman collects ~4x photon area and ~2x sharper diffraction limit at fixed wavelength
+field_of_view_deg2,0.281_effective_0.320_total,~0.53_VIS_NISP,Euclid covers ~1.9x larger instantaneous FoV per exposure
+detectors,18_H4RG-10_HgCdTe_4088x4088_active,36_VIS_CCDs_plus_16_NISP_H2RG,Roman uses one NIR-capable HgCdTe focal plane for optical+NIR (IPC/persistence/BFE/CRNL in all bands); Euclid VIS has CCD white noise without IPC/persistence
+native_pixel_scale_arcsec,0.11_all_bands,0.10_VIS_and_0.30_NISP,Roman has 2.7x finer NIR sampling than Euclid NISP
+wavelength_range_um,0.48-2.30,0.53-0.92_VIS_and_0.95-2.02_NISP,Roman adds Ks-like F213 plus finer 7-band optical-NIR filter sampling
+psf_fwhm_arcsec,0.058_F062_to_0.169_F213_nominal,0.16-0.21_VIS_MER_and_0.45-0.56_NISP,Roman NIR PSF is ~3-4x sharper than Euclid NISP for GCs/UCDs/CMDs/SBF
+point_source_depth_5sig_ab,26.2-26.5_HLWAS_Med_to_28.2_UltraDeep_27.5-28.0_1hr,25.7_VIS_and_24.2-24.3_YJH_EWS_single_visit,Roman HLWAS Medium is ~2.1-2.2 mag deeper in YJH than Euclid Wide
+wide_survey_area_deg2,~4500_HLWAS_nominal_258.2_comm_L1_2026-12-09,~14000_EWS_nominal_1900_DR1_Foundation_2026-11-12,Euclid provides ~3x wider all-sky coverage; Roman goes dramatically deeper and sharper
+slitless_grism,G150_1.00-1.93_um_R_460-890_plus_P127_prism,RGS_1.206-1.892_um_R>480_plus_BGS_0.926-1.366_deep,Comparable NIR grism resolution; Roman G150 spans 1.0-1.93 um in one element and adds P127 prism
+native_data_format,ASDF_images_gwcs_plus_Parquet_catalogs,FITS_images_WCS_plus_FITS_catalogs,Roman requires roman_datamodels/asdf/gwcs/pyarrow workflows
+archive_and_cloud,MAST_MastMissions_AWS_S3_stpubdata_RRN,ESA_Euclid_Archive_TAP_DataLink_Datalabs,Roman natively supports S3 streaming and ASDFCutout
+lsb_background_handling,romancal_SkyMatch_Match_plus_comm_single_zone_Lflat_and_refpix_banding,PER_frame_NoiseChisel_plus_MER_25.6_arcsec_mesh_BGMOD_removes_>1_arcmin_halos,Both require single-exposure L2/calibrated-frame rebuilding for >1 arcmin LSB halos
+early_mission_ice_issue,Thin_water_ice_up_to_10-15pct_F062_F087_dryout_Nov20_2026,VIS_ice_age_Mar-Jun_2024_and_BGS_5-15pct_ice_drift,Both L2 missions experienced early detector/optics water-ice throughput drifts
