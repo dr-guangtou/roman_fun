@@ -1,0 +1,6 @@
+# generated_by=scripts/demo_ngc1316_isoster_and_gcs.py date=2026-12-09 n_residual_f158_det=860 n_dust_obscured_nir_cand=19
+catalog,dra_cosd_shift_arcsec,ddec_shift_arcsec,n_in_fitted_ellipse,n_matched_residual,recovery_pct,median_sep_mas,inner_45arcsec_recovery_pct,n_in_x64y60_quad,quad_residual_recovery_pct,quad_l4_catalog_recovery_pct
+ACSFCS_Jordan2015,0.221,1.255,508,323,63.6,12.4,67.7,266,67.3,48.1
+Goudfrooij2012,-0.291,-0.179,257,165,64.2,19.6,74.0,139,66.9,52.5
+Sesto2016_GMOS,0.195,-0.242,185,142,76.8,93.0,100.0,106,78.3,69.8
+Richtler2012,0.397,-0.0,23,20,87.0,57.8,nan,13,100.0,100.0

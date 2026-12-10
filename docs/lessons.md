@@ -45,3 +45,46 @@ decisions together with their rationale. Review this file at the start of every 
   `y`-coordinates in the first draft of `wfi_data_reduction_pipeline.tex` caused subtle bus/box
   overlaps caught immediately on PNG inspection; switching to relative `below=... of ...` anchors
   eliminated overlaps across all three flowcharts.
+
+## 2026-12-09 — Stage 2 Live Archive, ASDF & Commissioning QA Lessons
+
+- **Never assume RDox's `0.11"/px` L3 pixel scale — read `meta.wcsinfo.pixel_scale` dynamically**:
+  Live `romancal 1.2.0` prompt L3 skycells (`5000 × 5000`) are drizzled at **`0.05498–0.05500"/px`**
+  (`pixel_scale_ratio = 0.5036`, spanning `4.58' × 4.58'`), not `0.11"/px` as listed in RDox
+  `Mosaic Pipeline` Table 3. Hardcoding `0.11"/px` initially produced `2×`-inflated L3 PSF FWHMs
+  (`330–404 mas`), rejected NIR L3 stars, doubled angular scale bars, and misaligned L2 vs. L3
+  Fourier $k$ axes — caught immediately via Integrity Mode 5 sanity checks and fixed across all four
+  Stage 2 analysis scripts.
+- **Public AWS S3 path is deterministic and beats MAST HTTP & off-cloud remote `ASDFCutout`**:
+  Public commissioning data live at `s3://stpubdata/roman/public/{pid}/{L2|L3|L4}/{filename}`
+  (anonymous `s3fs`, `12–29 MB/s`). Running `ASDFCutout(https_url, ..., lite=False)` off-cloud on a
+  `507 MB` L3 file stalled >60 s, whereas downloading once via `s3fs` and running `ASDFCutout`
+  locally completed in `0.33 s` (L2) to `~1 s` (L3). Also note `MastMissions.get_cloud_uri_map`
+  raises `InvalidQueryError` if both `full_url=True` and `include_bucket=True` are passed.
+- **Inspect live ASDF & Parquet schemas before coding column/array names**: Live `romancal 1.2.0`
+  L2 `_cal.asdf` adds `dq2` and omits separate `var_rnoise`/`var_flat`; L3 `_coadd.asdf` omits
+  `var_sky`; and single-band Prompt L4 `_cat.parquet` uses un-suffixed columns (`kron_abmag`,
+  `psf_flux`, `image_flags`) rather than multi-band `_<band>_` Data Release column names.
+- **Watch `photutils 3.1.1` API changes and visual QA of every plot**: `DAOStarFinder` in
+  `photutils 3.1.1` renamed `xcentroid`/`ycentroid` to `x_centroid`/`y_centroid`. Visually
+  inspecting every generated PNG caught white scale-bar contrast on `grayC_r`, horizontal vs.
+  vertical `G150` dispersion-axis slicing, an unpopulated `NGC 300` corner patch (`halo=0`), and a
+  clipped L3 covariance y-axis (`ylim=3.6` vs. actual `7.49×`).
+- **Adjacent Roman skycells stitch with `0.00000`-pixel precision (`4800`-px stride) once `gwcs.bounding_box = None`**:
+  Within the same projection region (`052m38`), neighboring `5000 × 5000` L3 skycells overlap by
+  exactly `200` pixels (`4800.00000`-px integer stride, `0.0000 mas` inter-band WCS difference),
+  allowing seamless multi-band mosaics with zero resampling. Clear `ref_wcs.bounding_box = None`
+  before mapping sky coordinates across stitched skycells so `gwcs` does not return `NaN` outside
+  the reference tile.
+- **Dusty optical bands pull joint multi-band isophote fits — fit dust-free NIR jointly and force optical**:
+  On NGC 1316 (`isoster 1.7.0`, `3600 × 3600`), simultaneous 4-band joint fitting (`2.79 s`) is
+  `3.1×` faster than 4 single-band fits (`8.73 s`), but `F062`'s inner dust lanes slightly degrade
+  inner NIR residuals (`F158` `2.01% → 2.82%`). Running a **3-band NIR joint fit (`F146+F158+F213`)**
+  with `loose_validity=True` (handling saturated `F213` core pixels) + forced `F062` (`0.65 s`)
+  recovers full `2.01%` inner NIR precision on a single shared dust-free stellar geometry.
+- **Always check for bulk pre-Gaia astrometric offsets before cross-matching HST catalogs with Roman**:
+  Pre-Gaia HST/ACS catalogs (e.g., ACSFCS `J/ApJS/221/13`) carry `~0.3"–1.3"` bulk WCS shifts
+  relative to Gaia-aligned Roman WFI (`+0.221", +1.255"` on NGC 1316!). A naive `0.4"` match
+  radius missed `99%` of ACSFCS GCs until we solved the 2-D offset peak, snapping `323` matches
+  to **`12.4 mas`** median separation (`0.22` L3 pixels). Also note `vizier.cds.unistra.fr`
+  timed out / returned 404 in `astroquery`, whereas `vizier.cfa.harvard.edu` responded cleanly.

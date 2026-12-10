@@ -18,10 +18,28 @@ dev = [
     "pre-commit",
     "ruff",
 ]
+data = [
+    "astrocut>=1.5.1",
+    "astropy>=8.0.3",
+    "astroquery>=0.4.12",
+    "cmcrameri>=2.0.2",
+    "isoster",
+    "matplotlib>=3.11.2",
+    "numpy>=2.5.5",
+    "photutils>=3.1.1",
+    "pyarrow>=26.0.1",
+    "roman-datamodels>=1.2.0",
+    "s3fs>=2026.9.0",
+    "scipy>=1.18.1",
+    "stpsf>=2.3.1",
+]
 
 [tool.uv]
 package = false
-default-groups = ["docs", "dev"]
+default-groups = ["docs", "dev", "data"]
+
+[tool.uv.sources]
+isoster = { git = "https://github.com/MassiveSeaOtters/isoster.git" }
 
 [tool.ruff]
 line-length = 100
