@@ -1,0 +1,6 @@
+# generated_by=scripts/test3_crowdphot_vs_dolphot.py date=2026-12-10 cp_512_count=28026 cp_snr5_f062_f158=96072
+pipeline,hardware,area_mpx,wall_time_s,n_sources_1k_box,n_point_or_quality_1k,n_sources_full_chip,rate_mpx_per_min,rgb_f062_f158_med,rgb_f062_f158_mad,rgb_f158_f184_med,rgb_f158_f184_mad,res_mad_f158_mjy_sr,res_mad_f062_mjy_sr,med_astrom_sep_mas
+romancal_1.2.0_L4,STScI SOC prompt,1.05,,5401,1094,15247,,,,,,,,
+DOLPHOT_2.1_Force1_0,Apple M1 Max CPU (1t),1.05,1538.3,75164,38936,,0.041,2.112,0.4,0.153,0.042,,,21.3
+DOLPHOT_2.1_Force1_1_512,Apple M1 Max CPU (1t),0.26,337.1,18641,18641,,0.0466,,,,,0.1244,0.0761,16.3
+CrowdPhot_jl_joint_GPU,Apple M1 Max Metal GPU,16.71,1123.0,108216,49497,1243420,0.8928,1.778,0.398,0.017,0.041,0.042,0.034,21.3

@@ -132,3 +132,30 @@ decisions together with their rationale. Review this file at the start of every 
   because `14×` deeper Roman L3 (`5001 s`, naive `30.34 AB`) gains only `+0.37 mag` over a single
   `360 s` L2 frame (`25.29 AB`), commissioning single-zone L-flats currently set a `~0.003–0.004
   MJy/sr` systematic floor until multi-zone / `SUPERBACK` sky flats arrive in Science Operations.
+
+## 2026-12-10 — Test 3: `CrowdPhot.jl` vs. DOLPHOT 2.1 on NGC 300 Lessons
+
+- **DOLPHOT 2.1's `romanASDF_to_fits.py` fails on live `romancal 1.2.0` ASDF (`mid_time` missing)**:
+  Live commissioning `_cal.asdf` files provide `start_time` and `end_time` rather than `mid_time`;
+  a 3-line midpoint fallback fixes `romanASDF_to_fits.py` cleanly. Also note `photsec = 0 1 xmin
+  ymin xmax ymax` (group `0`, not `1`) is required for single-HDU Primary FITS written by
+  `romanmaskfits`.
+- **Never run DOLPHOT 2.1 with `Force1 = 0` on broadened commissioning Roman PSFs**: Because real
+  commissioning PSFs (especially during Nov 1–5 AMS thermal bump) are broader than DOLPHOT's
+  Aug 2025 pre-launch STPSF library (`med(sharp) = -0.186` in `F062`, `-0.134` in `F158`),
+  `Force1 = 0` misclassified `22.7%` of all NGC 300 stars (`92%` of bright `F062`, `49%` of bright
+  `F158`) as `objtype = 4`, biasing magnitudes `0.65–0.90 mag` too bright. Switching to
+  `Force1 = 1` rescues every star and tightens NIR agreement with `CrowdPhot.jl` to `0.056–0.060
+  mag` MAD, though static STPSF libraries + failed crowded-field `F062` `ApCor` still leave a
+  `-0.34 / -0.20 / -0.07 mag` wavelength-dependent deficit.
+- **`CrowdPhot.jl` (`CrowdPhotCLI`) is production-ready on Apple Silicon Metal GPU and ideal for
+  Roman commissioning**: Empirical 9-node PSF refinement cut `F062` held-out $\chi^2/\mathrm{dof}$
+  from `10.4 → 4.30` while running `21.8×` faster per megapixel than single-threaded DOLPHOT 2.1
+  (`1.24M` 3-band stars on the full `4088 × 4088` chip in `18m 43s`). Note column conventions differ
+  between codes (`CrowdPhot` `sharpness` centers at `1.0` and `crowding` median is `~0.6–1.1`, vs.
+  DOLPHOT `sharp` at `0.0` and `crowd` in magnitudes) — always inspect distributions before applying
+  quality cuts.
+- **Normalize diffuse galaxy backgrounds before comparing 2D PSF-subtraction residuals**: DOLPHOT's
+  `.res.fits` preserves the unresolved diffuse disk gradient whereas `CrowdPhot`'s residual coadd
+  removes its `20`-px `SExtractorBackground` mesh; subtracting a clipped smooth background from
+  DOLPHOT's `.res.fits` prevents diffuse disk light or saturated pixels from biasing residual MAD.
