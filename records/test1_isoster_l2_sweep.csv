@@ -1,0 +1,9 @@
+# generated_by=scripts/test1_ngc1316_l2_vs_l3_sbf.py date=2026-12-10 isoster=1.7.0 target=NGC1316_L2_WFI02_F158
+config_name,astep,integrator,harmonics,simultaneous_harmonics,interp_kind,fit_time_s,model_time_s,n_isophotes,frac_mad_inner_pct,frac_mad_sbf_pct,frac_mad_outer_pct,ripple_rms_1p5arcsec_dns
+baseline_mean_h34_lin,0.1,mean,"3,4",False,linear,0.5311,1.8462,63,2.247,4.313,6.271,0.118
+fine_mean_h34_cubic,0.05,mean,"3,4",False,cubic,1.0041,2.0971,124,2.254,4.3,6.401,0.11535
+isofit_simul_h34_cubic,0.05,mean,"3,4",True,cubic,1.0699,2.0541,124,2.263,4.297,6.4,0.1151
+fine_mean_h3456_cubic,0.05,mean,"3,4,5,6",False,cubic,0.9922,2.1885,124,2.133,4.227,6.278,0.07765
+fine_median_h3456_cubic,0.05,median,"3,4,5,6",False,cubic,1.0488,2.1965,124,2.14,4.231,6.294,0.07734
+isofit_simul_h3456_cubic,0.05,mean,"3,4,5,6",True,cubic,1.1731,2.2376,124,2.136,4.228,6.283,0.07932
+fine_mean_h3to8_cubic,0.05,mean,"3,4,5,6,7,8",False,cubic,1.0171,2.2947,124,2.086,4.209,6.267,0.07334
