@@ -134,6 +134,14 @@ Euclid $H_E$, and Euclid $I_E$. Script: `scripts/test2_ngc1316_lsb_and_euclid.py
      pixels with `BGMOD > 0`!**). Consequently, **even `BGSUB + BGMOD` in Euclid `H_E` has lost
      `1.44–1.73 mag` of NGC 1316's outer halo by $R = 7'$**, and diagonal NISP detector-gap dither
      steps limit its outer `10" × 10"` empirical depth to `24.77 AB`.
+   - :::{note}
+     **Specialized Euclid LSB pipelines**: The removal of extended LSB features by the default
+     Euclid reduction is a known pipeline effect. Within the Euclid Consortium, Nina Hatch's group
+     is developing a dedicated LSB-preserving Euclid data reduction and analysis pipeline to recover
+     intracluster light and faint galaxy halos without default MER/NISP oversubtraction. Our
+     comparison here strictly benchmarks the **public default Euclid DR1 MER products** as
+     delivered by ESA.
+     :::
 4. **Recommended Roman commissioning LSB recipe**: Stitch a `≥ 15'–20'` multi-skycell mosaic (or
    pair with an outer L2 SCA at $R > 10'$ for giant nearby galaxies), anchor the scalar sky
    pedestal strictly on off-galaxy sky beyond `10'`, and wait for multi-zone L-flats / custom
