@@ -57,6 +57,9 @@ STAGE2_MANIFEST_SPECS: list[tuple[str, int, str, str]] = [
     ("ngc1316", 1060, "L2", "r0106001001001003001_0002_wfi10_f158_cal.asdf"),
     ("ngc1316", 1060, "L2", "r0106001001001001001_0001_wfi10_f213_cal.asdf"),
     ("ngc1316", 1060, "L2", "r0106001001001003001_0001_wfi18_f158_cal.asdf"),
+    # Centered NGC 1316 WFI02 L2 F158 dither pair for Test 1 SBF auto & cross-power analysis
+    ("ngc1316", 1060, "L2", "r0106001001001003001_0017_wfi02_f158_cal.asdf"),
+    ("ngc1316", 1060, "L2", "r0106001001001003001_0018_wfi02_f158_cal.asdf"),
     # --- NGC 300 (PID 1089, central Skycell 014m38x51y54 + WFI01 L2) ---
     ("ngc300", 1089, "L3", "r01089_p_v03038001003001_014m38x51y54_f062_coadd.asdf"),
     ("ngc300", 1089, "L3", "r01089_p_v03038001001001_014m38x51y54_f158_coadd.asdf"),

@@ -1,0 +1,8 @@
+# generated_by=scripts/test1_ngc1316_l2_vs_l3_sbf.py date=2026-12-10 annulus_arcsec=20..55 unit_test_auto=27.505 unit_test_x=27.514 sky_x_ratio=0.6770
+method,product,spectrum_type,p1_model,k_min_cyc_arcsec,k_max_cyc_arcsec,p0_flux_units,p0_err,p1_scale,chi2_red,pr_frac_pct,mbar_f158_raw_ab,mbar_f158_err_ab,mbar_f158_prcorr_ab
+L2_auto_whiteP1,L2 WFI02,auto,white_const,0.65,4.0,0.229988,0.006143,0.003325,149.248,0.07,27.527,0.029,27.528
+L2_auto_empP1,L2 WFI02,auto,empirical_sky,0.65,4.0,0.222811,0.006178,0.005732,134.108,0.07,27.562,0.03,27.562
+L2_auto_dumo_empP1,L2 WFI02+dumo,auto,empirical_sky,0.65,4.0,0.74373,0.061558,0.062513,725.621,0.02,26.253,0.09,26.253
+L2_xpower_0017x0018,L2 WFI02 pair,cross_power,residual_const,0.65,4.0,0.232025,0.006675,0.001486,185.844,0.07,27.518,0.031,27.518
+L3_auto_whiteP1,"L3 0.055""",auto,white_const,0.65,4.0,0.545514,0.013806,0.002343,209.409,0.06,27.429,0.027,27.43
+L3_auto_empP1_free,"L3 0.055""",auto,empirical_sky_free,0.65,4.0,0.156256,0.019851,0.131043,37.557,0.22,28.787,0.138,28.789

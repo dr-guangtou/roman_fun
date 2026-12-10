@@ -88,3 +88,24 @@ decisions together with their rationale. Review this file at the start of every 
   radius missed `99%` of ACSFCS GCs until we solved the 2-D offset peak, snapping `323` matches
   to **`12.4 mas`** median separation (`0.22` L3 pixels). Also note `vizier.cds.unistra.fr`
   timed out / returned 404 in `astroquery`, whereas `vizier.cfa.harvard.edu` responded cleanly.
+
+## 2026-12-10 — Test 1: Single-Band `isoster` Smoothing & L2 vs. L3 SBF Lessons
+
+- **Adding higher-order harmonics (`3..8`) in single-band `isoster 1.7.0` slashes shell ripples by `37.8%`**:
+  On NGC 1316 unresampled L2 `WFI02` `F158` (`1800 × 1800`), stepping from baseline (`h = 3, 4`,
+  `astep = 0.10`, linear) to `fine_mean_h3to8_cubic` (`h = 3..8`, `astep = 0.05`, cubic) cut
+  `1.5"`-smoothed ripple RMS from `0.11800` to `0.07334 DN/s` in `1.02 s` fit + `2.30 s` model.
+- **Self-validate SBF FFT pipelines with a planted-$\bar{m}$ unit test and `NaN`-safe inputs**:
+  Passing `NaN`-filled `build_isoster_model(..., fill=np.nan)` directly into `np.maximum(model, 0.1)`
+  propagated `NaN` into `fft2` (`Singular matrix` in the linear solver); wrapping with
+  `np.nan_to_num` fixed it cleanly, and planting $\bar{m}_{\mathrm{true}} = 27.50$ AB on the exact
+  NGC 1316 mask verified recovery to `+0.005 mag` (auto) and `+0.014 mag` (cross-power).
+- **Never blindly apply `data + dumo` to SBF images**: On `NGC 1316` L2 `WFI02`, adding `dumo`
+  re-injected cosmic-ray ramp-jump spikes, inflating SBF power by `3.3×` (`26.25 AB`, `+1.31 mag`
+  bias).
+- **L3 `0.055"/px` Drizzle breaks SBF via `E(k)`–`P_1(k)` collinearity**: Because the drizzled sky
+  noise spectrum $P_1^{\mathrm{emp}}(k)$ closely mimics $E_{\mathrm{L3}}(k)$, fitting a free
+  empirical $P_1$ on L3 steals `~70%` of real SBF power (`28.79 AB`, `-1.23 mag` error). Always
+  run Roman SBF on **unresampled L2 `_cal.asdf`** (single-frame auto with empirical sky $P_1(k)$
+  or rigid-dither Fourier cross-power `e^{-2pi i k·d}`), which converged cleanly at
+  `27.52–27.56 AB`.

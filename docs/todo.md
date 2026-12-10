@@ -112,6 +112,13 @@ under `/Users/shuang/data/roman/downloads/` (manifest: `/Users/shuang/data/roman
 | 6. Methodology fabrication | `CLEAR` | Clearly distinguished quick-look L4 `SourceCatalog` CMD (`15,247` stars) and single-skycell `NGC 1316` profiles from publication crowded-field PSF photometry (`crowdphot`/DOLPHOT) and multi-skycell LSB background mosaics. |
 | 7. Frame-lock | `CLEAR` | Flagged live commissioning limits directly from our data: single `4.58'` skycells cannot reach blank sky on `NGC 1316`, Nov 5 `NGC 300` has `+23%` wider `F062` PSF, L3 Drizzle inflates correlated sky noise `4.7–7.5×`, and `G150` is L1/L2-only with `2.6–2.9×` higher background. |
 
+## Deep-Dive Validation Tests (Post-Stage 2)
+
+- [x] **Test 1 — NGC 1316 L2 vs. L3 SBF & `isoster` residual optimization (`2026-12-10`)**:
+  Swept 7 single-band `isoster 1.7.0` configs on centered unresampled L2 `WFI02` `F158` (`0017`/`0018`, `-37.8%` ripple RMS with `h = 3..8`, `astep = 0.05`, cubic in `1.02 s`), validated SBF normalization to `0.005 mag` via planted-SBF test, and measured NGC 1316 $\bar{m}_{F158} = 27.52\text{–}27.56 \pm 0.03$ AB on L2 auto & phase-aligned cross-power while quantifying the `+1.31 mag` `dumo` CR catastrophe and `-1.23 mag` L3 Drizzle collinearity failure (`docs/demos/ngc1316_sbf_test1.md`, `R027`–`R028`).
+- [ ] **Test 2 — Wide-field (`> 10'`) NGC 1316 LSB sky-anchoring & Euclid DR1 cross-check**:
+  Stitch a wide multi-skycell strip out to blank sky to measure commissioning L3 `SkyMatch` oversubtraction and single-zone L-flat limits vs. raw L2 and Euclid DR1.
+
 ## Fast-Turnaround Science Ideas
 
 - [ ] **NGC 1316 (Fornax A) dust-obscured inner GCs & wide-halo compact stellar systems (Roman WFI + HST ACSFCS / Goudfrooij 2012)**:
