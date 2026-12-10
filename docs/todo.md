@@ -116,8 +116,8 @@ under `/Users/shuang/data/roman/downloads/` (manifest: `/Users/shuang/data/roman
 
 - [x] **Test 1 — NGC 1316 L2 vs. L3 SBF & `isoster` residual optimization (`2026-12-10`)**:
   Swept 7 single-band `isoster 1.7.0` configs on centered unresampled L2 `WFI02` `F158` (`0017`/`0018`, `-37.8%` ripple RMS with `h = 3..8`, `astep = 0.05`, cubic in `1.02 s`), validated SBF normalization to `0.005 mag` via planted-SBF test, and measured NGC 1316 $\bar{m}_{F158} = 27.52\text{–}27.56 \pm 0.03$ AB on L2 auto & phase-aligned cross-power while quantifying the `+1.31 mag` `dumo` CR catastrophe and `-1.23 mag` L3 Drizzle collinearity failure (`docs/demos/ngc1316_sbf_test1.md`, `R027`–`R028`).
-- [ ] **Test 2 — Wide-field (`> 10'`) NGC 1316 LSB sky-anchoring & Euclid DR1 cross-check**:
-  Stitch a wide multi-skycell strip out to blank sky to measure commissioning L3 `SkyMatch` oversubtraction and single-zone L-flat limits vs. raw L2 and Euclid DR1.
+- [x] **Test 2 — Wide-field (`> 10'`) NGC 1316 LSB sky-anchoring & Euclid DR1 cross-check (`2026-12-10`)**:
+  Stitched a `4 × 4` Roman L3 `F158` mosaic (`16.13' × 16.13'`, `24` seams med `0.00312 MJy/sr`), audited 6 raw un-SkyMatched L2 SCAs out to `24.7'`, and reprojected 3 Euclid DR1 Wide MER tiles (`NIR_H` & `VIS`, `99.9%–100%` coverage). Proved `romancal 1.2.0` `SkyMatch` preserves NGC 1316's halo within `0.05 mag` to `7.1'`, measured `0.009 AB mag` Roman–Euclid `F158`/`H_E` zero-point agreement (`30"–150"`), quantified Euclid's `H_E` (`-1.44..1.73 mag` upstream NISP) and `VIS` (`-2.04 mag` MER `BGSUB`) halo losses, and exposed Roman's commissioning single-zone L-flat `10" × 10"` floor (`25.66 AB` empirical vs. `30.34 AB` naive in `5001 s` L3; `docs/demos/ngc1316_lsb_test2.md`, `R029`–`R030`).
 
 ## Fast-Turnaround Science Ideas
 
