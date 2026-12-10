@@ -112,6 +112,11 @@ under `/Users/shuang/data/roman/downloads/` (manifest: `/Users/shuang/data/roman
 | 6. Methodology fabrication | `CLEAR` | Clearly distinguished quick-look L4 `SourceCatalog` CMD (`15,247` stars) and single-skycell `NGC 1316` profiles from publication crowded-field PSF photometry (`crowdphot`/DOLPHOT) and multi-skycell LSB background mosaics. |
 | 7. Frame-lock | `CLEAR` | Flagged live commissioning limits directly from our data: single `4.58'` skycells cannot reach blank sky on `NGC 1316`, Nov 5 `NGC 300` has `+23%` wider `F062` PSF, L3 Drizzle inflates correlated sky noise `4.7–7.5×`, and `G150` is L1/L2-only with `2.6–2.9×` higher background. |
 
+## Fast-Turnaround Science Ideas
+
+- [ ] **NGC 1316 (Fornax A) dust-obscured inner GCs & wide-halo compact stellar systems (Roman WFI + HST ACSFCS / Goudfrooij 2012)**:
+  Combine Roman WFI's dust-penetrating NIR imaging (`F146`, `F158`, `F213`) and wide `0.281 deg²` FoV with published optical HST/ACS catalogs (`J/ApJS/221/13` Jordán et al. 2015; `J/ApJ/750/140` Goudfrooij 2012) and ground-based Gemini/GMOS + Washington catalogs (`J/MNRAS/461/4260` Sesto et al. 2016; `J/A+A/543/A131` Richtler et al. 2012) to (1) recover dust-obscured inner star clusters behind NGC 1316's prominent optical dust lanes using `isoster` multi-band residual maps, (2) measure optical-to-NIR GC SEDs and age/metallicity subpopulations (including the ~3 Gyr merger-formed clusters), and (3) map the wide-field GC/UCD spatial distribution well beyond the `3.4'` HST/ACS field (note: no HST image reprocessing in `roman_fun` Stage 2; catalog-level comparison only).
+
 ## Stage 3 — Reusable Roman Agent Skills (Future)
 
 - [ ] Package verified Stage 1–2 workflows into portable skills under `skills/` for future Roman science projects.

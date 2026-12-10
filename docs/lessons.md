@@ -70,3 +70,21 @@ decisions together with their rationale. Review this file at the start of every 
   inspecting every generated PNG caught white scale-bar contrast on `grayC_r`, horizontal vs.
   vertical `G150` dispersion-axis slicing, an unpopulated `NGC 300` corner patch (`halo=0`), and a
   clipped L3 covariance y-axis (`ylim=3.6` vs. actual `7.49×`).
+- **Adjacent Roman skycells stitch with `0.00000`-pixel precision (`4800`-px stride) once `gwcs.bounding_box = None`**:
+  Within the same projection region (`052m38`), neighboring `5000 × 5000` L3 skycells overlap by
+  exactly `200` pixels (`4800.00000`-px integer stride, `0.0000 mas` inter-band WCS difference),
+  allowing seamless multi-band mosaics with zero resampling. Clear `ref_wcs.bounding_box = None`
+  before mapping sky coordinates across stitched skycells so `gwcs` does not return `NaN` outside
+  the reference tile.
+- **Dusty optical bands pull joint multi-band isophote fits — fit dust-free NIR jointly and force optical**:
+  On NGC 1316 (`isoster 1.7.0`, `3600 × 3600`), simultaneous 4-band joint fitting (`2.79 s`) is
+  `3.1×` faster than 4 single-band fits (`8.73 s`), but `F062`'s inner dust lanes slightly degrade
+  inner NIR residuals (`F158` `2.01% → 2.82%`). Running a **3-band NIR joint fit (`F146+F158+F213`)**
+  with `loose_validity=True` (handling saturated `F213` core pixels) + forced `F062` (`0.65 s`)
+  recovers full `2.01%` inner NIR precision on a single shared dust-free stellar geometry.
+- **Always check for bulk pre-Gaia astrometric offsets before cross-matching HST catalogs with Roman**:
+  Pre-Gaia HST/ACS catalogs (e.g., ACSFCS `J/ApJS/221/13`) carry `~0.3"–1.3"` bulk WCS shifts
+  relative to Gaia-aligned Roman WFI (`+0.221", +1.255"` on NGC 1316!). A naive `0.4"` match
+  radius missed `99%` of ACSFCS GCs until we solved the 2-D offset peak, snapping `323` matches
+  to **`12.4 mas`** median separation (`0.22` L3 pixels). Also note `vizier.cds.unistra.fr`
+  timed out / returned 404 in `astroquery`, whereas `vizier.cfa.harvard.edu` responded cleanly.

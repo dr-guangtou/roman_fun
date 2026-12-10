@@ -157,10 +157,29 @@ and $P_1(k)$ is the noise power spectrum.
   - **BFE & CRNL**: Verify that the empirical PSF template (measured on bright stars) matches the
     fainter galaxy fluctuation PSF (checking BFE broadening), and propagate the $\lesssim 0.5\%$
     CRNL floor into the absolute SBF zero-point budget.
-  - **Pixel-CMD multi-band alignment**: Because `F062` (`58 mas`) and `F158` (`128 mas`) differ by
-    $> 2\times$ in PSF FWHM, pixel-CMDs MUST PSF-match all bands to the broadest band's PSF (e.g.,
-    `F158` or `F184`) and register on a common pixel grid with matched noise-covariance accounting
-    (using empty-sky control patches to quantify correlated photometric scatter!).
+  - **Pixel-CMD multi-band alignment & correlated noise (Drizzle + IPC)**: Unlike single-band SBF
+    (which can operate directly on unresampled L2 `_cal.asdf` exposures), a **pixel-CMD** requires
+    pixel-by-pixel registration across two bands (e.g., `F062` and `F158`) with matched PSFs.
+    Because `F062` and `F158` have slightly different optical distortions (`gwcs`) and dither
+    offsets on L2, you cannot subtract raw L2 pixels directly without resampling onto a common grid
+    — yet default L3 `0.055"/px` Drizzle oversamples the `~0.20"` PSF by `~3.5×` and inflates
+    pixel-to-pixel sky noise correlation by `3.1–7.5×` ({doc}`../demos/systematics_qa`). Three
+    practical rules govern Roman pixel-CMDs:
+    1. **Do not treat native `0.055"/px` L3 pixel values and `err` arrays as independent**:
+       Oversampling smears both stars and sky noise across `~3–4` pixels, making naive likelihoods
+       and error bars overly optimistic and distorting the apparent stellar-fluctuation width unless
+       the Drizzle + IPC kernel is forward-modeled.
+    2. **Target the optimal pixel scale (`0.11"/px` to `~0.165"–0.22"/px` ≈ 1 PSF FWHM)**: Either
+       bin aligned, PSF-matched L3 skycells `2 × 2` (`0.11"/px`) to `3 × 3` / `4 × 4`
+       (`0.165"–0.22"/px`), or coadd directly onto a `0.11"/px` grid with small `pixfrac` / IMCOM.
+       Binning suppresses Drizzle oversampling correlation and lifts outer-halo pixel $S/N$ above
+       the sky-noise floor, while stopping near `~1` PSF FWHM preserves the bright-star Poisson
+       fluctuations (RGB/AGB shot noise) that would wash out under heavier binning ($N_{\mathrm{stars}}
+       \propto \text{area}$).
+    3. **Forward-model the exact empirical PSF, correlation kernel, and blank-sky noise**: Compare
+       observed pixel-CMDs against synthetic `pCMD` simulations (Conroy & van Dokkum 2016; Cook et
+       al. 2019) convolved with the measured multi-band PSF + IPC/Drizzle correlation kernel and
+       added to real empty-sky control patches from the same skycell/SCA.
 
 ## Sources
 

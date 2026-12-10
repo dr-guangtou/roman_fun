@@ -23,6 +23,7 @@ data = [
     "astropy>=8.0.3",
     "astroquery>=0.4.12",
     "cmcrameri>=2.0.2",
+    "isoster",
     "matplotlib>=3.11.2",
     "numpy>=2.5.5",
     "photutils>=3.1.1",
@@ -36,6 +37,9 @@ data = [
 [tool.uv]
 package = false
 default-groups = ["docs", "dev", "data"]
+
+[tool.uv.sources]
+isoster = { git = "https://github.com/MassiveSeaOtters/isoster.git" }
 
 [tool.ruff]
 line-length = 100

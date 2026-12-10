@@ -52,7 +52,96 @@ Running `scripts/make_roman_cutout_bundle.py` on `NGC 1316` L3 `F158` (`800 × 8
 
 ---
 
-## 2. Abell 3128: Matched Direct `F158` vs. Slitless `G150` Grism (L2)
+## 2. `isoster 1.7.0` Single- vs. Multi-Band Modeling & 2-D Residual QA
+
+Because NGC 1316's nucleus sits near the corner of `052m38x64y60` (`(435.8, 4582.6)`), we stitched
+all four adjacent `052m38` corner skycells (`x64y60`, `x63y60`, `x64y61`, `x63y61`) across `F062`,
+`F146`, `F158`, and `F213`. Because Roman skycells within the same projection region share a single
+tangent plane (`4800.00000`-px integer stride, `0.0000 mas` inter-band WCS difference), this builds
+a centered **`3600 × 3600` (`3.30' × 3.30'`, `0.05498"/px`)** multi-band mosaic with **zero
+resampling** and **no sky subtraction** (`scripts/demo_ngc1316_isoster_and_gcs.py`).
+
+We benchmarked **`isoster 1.7.0`** (`numba 0.68.1`, `64` isophotes from `0.22"` to `90.3"`,
+`astep = 0.10`, `use_eccentric_anomaly = True`, `harmonic_orders = [3, 4]`, `integrator = "mean"`,
+`sclip = 3.0`, `nclip = 2`, `lsb_auto_lock = True`, `loose_validity = True`, `0.50%` compact-source
+mask) in three modes (steady-state timings after Numba JIT warm-up):
+
+| `isoster 1.7.0` mode (`3600 × 3600` px) | Band | Fit time (`s`) | 2-D model (`s`) | Inner MAD (`2"–15"`) | Mid MAD (`15"–45"`) | Outer MAD (`45"–90"`) |
+| --- | --- | --- | --- | --- | --- | --- |
+| Single-band free (`fit_image`) | `F062` | `2.290` | `9.987` | `4.84%` | `2.62%` | `2.48%` |
+| Single-band free (`fit_image`) | `F146` | `2.311` | `9.002` | `2.35%` | `3.18%` | `5.07%` |
+| Single-band free (`fit_image`) | `F158` | `2.064` | `9.119` | `2.01%` | `3.37%` | `5.47%` |
+| Single-band free (`fit_image`) | `F213` | `2.061` | `9.108` | `1.68%` | `2.89%` | `3.95%` |
+| Simultaneous 4-band joint (`fit_image_multiband`) | `F062` | `2.787` *(all 4)* | `9.423` | `4.72%` | `2.51%` | `2.49%` |
+| Simultaneous 4-band joint (`fit_image_multiband`) | `F146` | `2.787` *(all 4)* | `9.214` | `3.00%` | `3.32%` | `5.09%` |
+| Simultaneous 4-band joint (`fit_image_multiband`) | `F158` | `2.787` *(all 4)* | `9.298` | `2.82%` | `3.53%` | `5.49%` |
+| Simultaneous 4-band joint (`fit_image_multiband`) | `F213` | `2.787` *(all 4)* | `9.257` | `2.65%` | `3.11%` | `3.98%` |
+| **3-band NIR joint + forced `F062`** *(best)* | `F062` *(forced)* | `0.645` | `9.220` | `4.87%` | `2.64%` | `2.53%` |
+| **3-band NIR joint + forced `F062`** *(best)* | `F146` | `5.772` *(3 NIR)* | `9.096` | `2.32%` | `3.17%` | `5.07%` |
+| **3-band NIR joint + forced `F062`** *(best)* | `F158` | `5.772` *(3 NIR)* | `9.909` | `2.01%` | `3.37%` | `5.47%` |
+| **3-band NIR joint + forced `F062`** *(best)* | `F213` | `5.772` *(3 NIR)* | `9.068` | `1.72%` | `2.90%` | `3.95%` |
+
+```{figure} ../../figures/stage2/demo_ngc1316_isoster_multiband.png
+:name: fig_demo_ngc1316_isoster_multiband
+:alt: Six-panel isoster 1.7.0 multi-band modeling figure of NGC 1316 showing F062, F158, and F213 2D residual maps, raw multi-band surface-brightness profiles, ellipticity stability comparing single-band F062 against 4-band and 3-band NIR joint fits, and fractional residual accuracy across radius.
+
+**Top**: `3.3' × 3.3'` 2-D harmonic residual maps (`image - model`) from the dust-free 3-band NIR
+joint `isoster 1.7.0` fit + forced `F062`, revealing NGC 1316's optical dust spiderweb in `F062`
+and clean stellar-light subtraction exposing hundreds of compact GCs in `F158` and `F213`. **Bottom
+left**: Multi-band $\mu_{\mathrm{AB}}$ vs. $R^{1/4}$ profiles (no sky subtraction). **Bottom
+middle**: Ellipticity stability showing optical dust pulling single-band `F062` (`R = 0.5"–2"`)
+while the 3-band NIR joint geometry stays smooth. **Bottom right**: Radial fractional residual MAD
+showing 3-band NIR joint matching `1.7–2.2%` inner accuracy. Script:
+`scripts/demo_ngc1316_isoster_and_gcs.py`.
+```
+
+---
+
+## 3. Residual-Map GC Extraction & Gaia-Tied VizieR Cross-Match
+
+On the best (`3-band NIR joint + forced F062`) residual maps, we removed residual tidal ripples with
+a `64 × 64` px (`3.5"`) `Background2D` mesh, ran `DAOStarFinder` (`threshold = 4.0`, `fwhm = 3.6`
+px) on the `F158` S/N map (`860` compact detections), and measured both matched aperture-corrected
+(`r = 3.0` px) and empirical-ePSF (`40` isolated residual stars) AB magnitudes across all 4 bands
+(bright-star `ePSF` vs. `apcor` agreement: `+0.022 ± 0.050 mag`).
+
+Cross-matching against four published VizieR catalogs revealed substantial **pre-Gaia bulk
+astrometric offsets** relative to Gaia-aligned Roman WFI (up to **`1.27"`** for pre-Gaia HST
+ACSFCS!), which collapsed to **`12.4–19.6 mas`** once tied (`records/stage2_ngc1316_residual_gc_xmatch.csv`):
+
+| Published catalog (VizieR) | Bulk shift $(\Delta\alpha\cos\delta, \Delta\delta)$ | In fitted ellipse | Matched (post-tie) | Med. sep (`mas`) | `x64y60` quad: Residual vs. L4 cat. |
+| --- | --- | --- | --- | --- | --- |
+| **ACSFCS** — Jordán et al. 2015 (`J/ApJS/221/13`) | `(+0.221", +1.255")` | `508` (`365` $p_{\mathrm{GC}} \ge 0.5$) | `323` (`63.6%`; `72.3%` $p_{\mathrm{GC}} \ge 0.5$) | `12.4` | **`67.3%`** vs. `48.1%` (**`73.0%`** vs. `51.0%` high-$p_{\mathrm{GC}}$) |
+| **Goudfrooij 2012** (`J/ApJ/750/140`) | `(-0.291", -0.179")` | `257` | `165` (`64.2%`; `74.0%` $R < 45''$) | `19.6` | **`66.9%`** vs. `52.5%` |
+| **Sesto et al. 2016** (`J/MNRAS/461/4260`) | `(+0.195", -0.242")` | `185` | `142` (`76.8%`; `100%` $R < 45''$) | `93.0` | **`78.3%`** vs. `69.8%` |
+| **Richtler et al. 2012** (`J/A+A/543/A131`) | `(+0.397", 0.000")` | `23` | `20` (`87.0%`) | `57.8` | `100.0%` vs. `100.0%` |
+
+```{figure} ../../figures/stage2/demo_ngc1316_residual_gcs_vs_hst.png
+:name: fig_demo_ngc1316_residual_gcs_vs_hst
+:alt: Three-panel NGC 1316 residual-map GC cross-match figure showing HST ACSFCS GCs and red NIR-only candidates overlaid on the F062 dust residual, the F158 versus F062-F158 GC color-magnitude diagram, and the tight 6-magnitude photometric correlation between HST z850 and Roman residual F158 ePSF magnitudes.
+
+**Left**: Central `1.8' × 1.8'` `F062` residual highlighting `180` matched HST ACSFCS GCs (blue) and
+`10` red NIR-only compact candidates (orange diamonds) near NGC 1316's dust lanes. **Middle**:
+Residual-map `F158` vs. `F062 - F158` CMD showing the tight HST GC sequence (`F062 - F158 ~
+0.5–1.5`) cleanly separated from `19` red NIR-only compact candidates (`F062 - F158 >= 1.8`).
+**Right**: `264` matched high-probability HST ACSFCS GCs showing a tight 6-magnitude correlation
+between HST $z_{850}$ and Roman `F158` ePSF magnitudes ($\langle z_{850} - F158 \rangle = +0.24
+\pm 0.27$, colored by HST $g_{475} - z_{850}$). Script: `scripts/demo_ngc1316_isoster_and_gcs.py`.
+```
+
+:::{tip}
+**Registered Fast-Turnaround Science Idea**: Residual-map NIR extraction boosts high-probability
+HST GC recovery by **`+22` percentage points** over `romancal`'s L4 `SourceCatalog` (`73.0%` vs.
+`51.0%` on `x64y60`) and surfaces **`19` bright, compact red NIR-only candidates** (`F158 <= 23.0`,
+`S/N >= 10`, absent from HST optical catalogs) within $R \le 85''$. A focused follow-up combining
+Roman `F062/F146/F158/F213` with existing HST catalogs (and eventually full-field multi-skycell
+mosaics) can cleanly separate **dust-obscured inner GCs** from red background galaxies/AGNs and map
+NGC 1316's merger-formed cluster system far outside HST's `3.4'` field.
+:::
+
+---
+
+## 4. Abell 3128: Matched Direct `F158` vs. Slitless `G150` Grism (L2)
 
 Because commissioning spectroscopic observations currently provide **L1 and L2 products only**
 (verified live in MAST: `148` `WFI_SPECTRAL` `GRISM` datasets in PID `1061`, `productLevel =
