@@ -109,3 +109,26 @@ decisions together with their rationale. Review this file at the start of every 
   run Roman SBF on **unresampled L2 `_cal.asdf`** (single-frame auto with empirical sky $P_1(k)$
   or rigid-dither Fourier cross-power `e^{-2pi i k·d}`), which converged cleanly at
   `27.52–27.56 AB`.
+
+## 2026-12-10 — Test 2: Wide-Field LSB Sky-Anchoring & Euclid DR1 Cross-Check Lessons
+
+- **Never mask Euclid DR1 MER tiles with `BGMOD > 0`**: Euclid DR1 MER `BGMOD` is a residual
+  background model centered around zero (e.g., `-0.215` to `+0.198 ADU` across NGC 1316's three
+  `NIR_H` tiles). Masking on `BGMOD > 0` silently threw away `72%` of `NIR_H` and `31%` of `VIS`,
+  mimicking a false survey edge. Outside tile coverage, pixels are `NaN` (`isfinite(d_sub) &
+  isfinite(d_mod) & (d_sub != 0.0)` gives `99.9%–100.0%` full coverage).
+- **Do not estimate blank sky or `10" × 10"` LSB depth inside a giant galaxy's `7'–8.5'` halo**:
+  NGC 1316's outer merger loops stay measurably above sky until $R \approx 10'\text{–}11'$
+  (`~60 kpc`). Measuring sky/depth in a `430"–520"` annulus on the `4 × 4` mosaic biased Roman's
+  sky high by `+0.019 MJy/sr` and depressed empirical depth to `23.37 AB`; anchoring on off-galaxy
+  sky (`L3` SE corner `x62y59` `0.2170 MJy/sr` and `L2 WFI18` `0.2208–0.2223 MJy/sr`) recovered
+  true blank-sky `10" × 10"` $3\sigma$ depths of **`25.66 AB` (L3 `5001 s`)** and **`25.29 AB` (L2
+  `360 s`)**.
+- **`romancal 1.2.0` `SkyMatch` preserves giant halos, while commissioning single-zone L-flats cap
+  Roman LSB depth at `~25.3–25.7 AB`**: Prompt L3 matches raw un-SkyMatched multi-SCA L2 within
+  `0.05 mag` (`-0.0006` to `-0.0058 MJy/sr`) all the way to $R = 7.1'$, dramatically outperforming
+  Euclid DR1 `H_E` (`-1.44` to `-1.73 mag` upstream NISP halo loss at `7.1'`) and `VIS` (`-2.04 mag`
+  MER `BGSUB` loss at `3.9'`, plus rectangular per-CCD seams when `BGMOD` is added back). However,
+  because `14×` deeper Roman L3 (`5001 s`, naive `30.34 AB`) gains only `+0.37 mag` over a single
+  `360 s` L2 frame (`25.29 AB`), commissioning single-zone L-flats currently set a `~0.003–0.004
+  MJy/sr` systematic floor until multi-zone / `SUPERBACK` sky flats arrive in Science Operations.

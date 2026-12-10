@@ -46,6 +46,14 @@ VizieR (`12.4 mas` tie, `+22%` recovery over L4), cutout bundles, and `Abell 312
 (`0.005 mag`), and L2 auto/cross-power (`27.52–27.56 AB`) vs. L3 Drizzle SBF failure modes.
 :::
 
+:::{grid-item-card} Test 2: Wide-field (`16'`) LSB sky-anchoring & Euclid DR1
+:link: ngc1316_lsb_test2
+:link-type: doc
+
+`4 × 4` Roman `F158` skycell mosaic (`24` seams), 6 raw L2 SCAs to `24.7'` (`SkyMatch` preserves
+halo; `~25.7 AB` commissioning L-flat floor), and matched Euclid DR1 `H_E`/`I_E` comparison.
+:::
+
 :::{grid-item-card} NGC 300 (Resolved CMD & Pixel-CMD)
 :link: ngc300_demo
 :link-type: doc
@@ -82,5 +90,6 @@ disk-vs.-halo pixel-CMD color shift (`+0.96 mag`).
 systematics_qa
 ngc1316_demo
 ngc1316_sbf_test1
+ngc1316_lsb_test2
 ngc300_demo
 ```
