@@ -72,6 +72,13 @@ Playbooks and Flowchart 2 for LSB/2D modeling, GCs/UCDs, resolved CMDs, and SBF 
 Live `romancal 1.2.0` QA (`0.055"/px` L3, Nov 5 PSF, $P_1(k)$), NGC 1316 LSB/GC + Abell 3128 G150 grism, and NGC 300 CMD/pixel-CMD.
 :::
 
+:::{grid-item-card} Stage 3 reusable skills
+:link: skills/index
+:link-type: doc
+
+Three self-contained public Roman WFI agent skills (`roman-wfi-archive`, `roman-wfi-galaxies-sbf`, `roman-wfi-crowded-photometry`).
+:::
+
 :::{grid-item-card} Euclid comparison
 :link: comparison/index
 :link-type: doc
@@ -138,6 +145,7 @@ systematics/index
 archive/index
 science/index
 demos/index
+skills/index
 comparison/index
 ```
 

@@ -119,7 +119,30 @@ under `/Users/shuang/data/roman/downloads/` (manifest: `/Users/shuang/data/roman
 - [x] **Test 2 — Wide-field (`> 10'`) NGC 1316 LSB sky-anchoring & Euclid DR1 cross-check (`2026-12-10`)**:
   Stitched a `4 × 4` Roman L3 `F158` mosaic (`16.13' × 16.13'`, `24` seams med `0.00312 MJy/sr`), audited 6 raw un-SkyMatched L2 SCAs out to `24.7'`, and reprojected 3 Euclid DR1 Wide MER tiles (`NIR_H` & `VIS`, `99.9%–100%` coverage). Proved `romancal 1.2.0` `SkyMatch` preserves NGC 1316's halo within `0.05 mag` to `7.1'`, measured `0.009 AB mag` Roman–Euclid `F158`/`H_E` zero-point agreement (`30"–150"`), quantified Euclid's `H_E` (`-1.44..1.73 mag` upstream NISP) and `VIS` (`-2.04 mag` MER `BGSUB`) halo losses, and exposed Roman's commissioning single-zone L-flat `10" × 10"` floor (`25.66 AB` empirical vs. `30.34 AB` naive in `5001 s` L3; `docs/demos/ngc1316_lsb_test2.md`, `R029`–`R030`). Merged to `main` (`ccdc9f4`).
 - [x] **Test 3 — `CrowdPhot.jl` vs. DOLPHOT 2.1 on NGC 300 (`2026-12-10`)**:
-  Installed and benchmarked `CrowdPhot.jl` (`CrowdPhotCLI` Metal GPU, full `4088 × 4088` chip, `1,243,420` 3-band stars in `18m 43s`, `21.8×` faster/Mpx) against DOLPHOT 2.1 Roman (`1024 × 1024` `Force1=0` + `512 × 512` `Force1=1` ablation) and `romancal` L4 across 6 NGC 300 `WFI01` exposures (`0003/0004`, `F062/F158/F184`). Caught and documented DOLPHOT's `mid_time` ASDF bug, the `Force1 = 0` `objtype = 4` catastrophe (`92%` bright `F062` / `49%` bright `F158`, `+0.79–0.90 mag` bias), `Force1 = 1` rescue to `0.056–0.060 mag` NIR MAD, and `CrowdPhot`'s empirical PSF refinement advantage during the Nov 5 thermal bump (`docs/demos/ngc300_crowdphot_vs_dolphot_test3.md`, `R031`–`R032`).
+  Installed and benchmarked `CrowdPhot.jl` (`CrowdPhotCLI` Metal GPU, full `4088 × 4088` chip, `1,243,420` 3-band stars in `18m 43s`, `21.8×` faster/Mpx) against DOLPHOT 2.1 Roman (`1024 × 1024` `Force1=0` + `512 × 512` `Force1=1` ablation) and `romancal` L4 across 6 NGC 300 `WFI01` exposures (`0003/0004`, `F062/F158/F184`). Caught and documented DOLPHOT's `mid_time` ASDF bug, the `Force1 = 0` `objtype = 4` catastrophe (`92%` bright `F062` / `49%` bright `F158`, `+0.79–0.90 mag` bias), `Force1 = 1` rescue to `0.056–0.060 mag` NIR MAD, and `CrowdPhot`'s empirical PSF refinement advantage during the Nov 5 thermal bump (`docs/demos/ngc300_crowdphot_vs_dolphot_test3.md`, `R031`–`R032`). Merged to `main` (`7c2ed64`).
+
+---
+
+## Stage 3 — Reusable Roman WFI Agent Skills (Completed `2026-12-11`)
+
+- [x] Interview user and lock modular 3-skill architecture (`roman-wfi-archive`, `roman-wfi-galaxies-sbf`, `roman-wfi-crowded-photometry`), public self-contained packaging (zero hardcoded local paths), and `~/.agents/skills/` symlinks.
+- [x] Author `skills/roman-wfi-archive/` (`SKILL.md`, `references/asdf_and_parquet_schemas.md`, `references/commissioning_caveats.md`, `scripts/check_coverage.py`, `scripts/fetch_roman_s3.py`, `scripts/make_cutout_bundle.py`).
+- [x] Author `skills/roman-wfi-galaxies-sbf/` (`SKILL.md`, `references/lsb_sky_and_isoster.md`, `references/sbf_and_pixel_cmd.md`, `scripts/stitch_skycells.py`, `scripts/measure_l2_sbf.py`, `templates/isoster_config_templates.py`).
+- [x] Author `skills/roman-wfi-crowded-photometry/` (`SKILL.md`, `references/crowdphot_vs_dolphot.md`, `scripts/roman_asdf_to_dolphot_fits.py`, `templates/crowdphot_config.toml`, `templates/dolphot_roman_crowded.param`).
+- [x] Live smoke-test every bundled script & template against real cached NGC 1316 / NGC 300 data (catching and fixing `asdf.open` on `ASDFCutout` output, `IsosterConfigMB` import, and `lsb_auto_lock_integrator="mean"`), verify zero `/Users/shuang` paths in `skills/`, and install symlinks into `~/.agents/skills/`.
+- [x] Document Stage 3 in `skills/README.md`, `docs/skills/index.md`, `docs/index.md`, `docs/SPEC.md`, and `docs/evidence/index.md` (`R033`); pass `ruff`, `sphinx-build -E -W --keep-going`, and `audit_docs_html.py`.
+
+### Stage 3 Completion Review & 7-Mode Integrity Gate (`2026-12-11`)
+
+| Mode | Status | Verification summary |
+| --- | --- | --- |
+| 1. Implementation bug | `CLEAR` | Live smoke-testing caught and fixed `asdf.open` vs. `rdm.open` on `ASDFCutout` output in `make_cutout_bundle.py` and `IsosterConfigMB` + `lsb_auto_lock_integrator="mean"` in `isoster_config_templates.py`; all 6 scripts & templates pass live execution and Ruff checks; Sphinx builds 24 pages with 0 warnings and `audit_docs_html.py` passes. |
+| 2. Hallucinated citation | `CLEAR` | All numerical benchmarks, CRDS contexts (`roman_0104.pmap`, `roman_0093.pmap`), S3 URIs, and tool behaviors are traced verbatim to `R001`–`R033` in `docs/evidence/index.md`. |
+| 3. Hallucinated result | `CLEAR` | Every live smoke-test number (`183.27 mas`, `0.00026 MJy/sr`, `-0.0003/-0.0004 mag`, `507.3 MB`, `2.61 s`) was measured directly on execution (`2026-12-11`). |
+| 4. Shortcut reliance | `CLEAR` | Executed every bundled script and template end-to-end on real cached Roman ASDF data rather than shipping untested snippets. |
+| 5. Bug-as-insight reframing | `CLEAR` | Fixed real API errors in our own skill scripts immediately and clearly separated permanent WFI physics from Dec 2026 commissioning artifacts in every `SKILL.md`. |
+| 6. Methodology fabrication | `CLEAR` | Documented exact software dependencies (`romancal 1.2.0`, `isoster 1.7.0`, `CrowdPhot.jl`, `DOLPHOT 2.1`) and retrieval/test dates explicitly in every skill header. |
+| 7. Frame-lock | `CLEAR` | Explicitly flagged evolving commissioning limits (single-zone L-flats, static DOLPHOT STPSFs, L1/L2-only `G150` grism) so downstream agents re-check live headers rather than freezing Dec 2026 assumptions. |
 
 ## Fast-Turnaround Science Ideas
 

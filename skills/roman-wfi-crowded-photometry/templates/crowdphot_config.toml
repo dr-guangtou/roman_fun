@@ -1,0 +1,61 @@
+# Verified CrowdPhotCLI configuration template for Roman WFI Level-2 (_cal.asdf) exposures.
+# Run sequence:
+#   crowdphot check config.toml
+#   crowdphot query config.toml
+#   crowdphot photometry image config.toml
+#   crowdphot register config.toml
+#   crowdphot plan config.toml
+#   crowdphot photometry joint config.toml
+
+run_dir = "run"
+backend = ["gpu", "cpu"]        # Automatically uses Apple Metal / CUDA / ROCm GPU when available
+precision = "float32"
+
+[images]
+list = "images.txt"             # One L2 _cal.asdf filename per line
+data_dir = "data"               # Path to folder containing the L2 _cal.asdf files
+loader = "roman"
+
+[images.roman]
+crds_context = "2026-11-30"     # Update as newer commissioning/ops CRDS ePSF contexts publish
+ramp_weights = "uniform"
+
+[astrometry]
+# Bright saturation cutoffs per band for Gaia DR3 registration
+mag_min = { F062 = 16.5, F158 = 16.0, F184 = 15.8 }
+
+[astrometry.reference.gaia_dr3]
+
+[loop]
+detect_sigma = 5.0
+min_separation = 1.0
+blend_threshold = 0.2
+max_iter = 8
+min_growth = 0.01
+
+[loop.background]
+bkg_box_size = 20
+bkg_estimator = "SExtractorBackground"
+bkg_rms_estimator = "MADStdRMS"
+filter_size = 3
+sigma = 3.0
+
+[fit]
+fit_rad = 3
+
+[detection]
+method = "dolphot"
+aperture_rad_fwhm = 1.4
+model_error = 0.055
+
+[photometry.image]
+products = ["residual", "model"]
+
+[photometry.image.psf.refine]   # Essential during Roman commissioning to adapt to real PSF width!
+band_prior = true
+reserve_frac = 0.15
+snr_min = 20.0
+snr_max = inf
+
+[photometry.joint]
+products = ["coadd_data", "coadd_model", "coadd_residual"]

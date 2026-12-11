@@ -63,9 +63,11 @@ every page and table MUST distinguish four statement types:
   queries with timeout/retry resilience, inspect real WFI Level-2 (`cal`) and Level-3 (`coadd`)
   ASDF products, build reproducible cutout + variance + mask + weight + PSF + catalog workflows on
   real commissioning/early-science fields, and verify detector/PSF/background systematics directly.
-- **Stage 3 (Reusable Roman agent skills)**: Package the verified Stage 1–2 workflows into
-  portable, self-contained agent skills under `skills/` (e.g., Roman footprint/coverage checker,
-  resilient MAST/S3 retriever, WFI ASDF cutout & PSF builder) for downstream science projects.
+- **Stage 3 (Reusable Roman agent skills)**: Package the verified Stage 1–2 and Tests 1–3 workflows
+  into three portable, self-contained, public-ready agent skills under `skills/`
+  (`roman-wfi-archive`, `roman-wfi-galaxies-sbf`, and `roman-wfi-crowded-photometry`), each with
+  `SKILL.md`, focused `references/`, standalone CLI `scripts/` / `templates/`, zero hardcoded local
+  paths, and live smoke-test verification (optionally symlinked into `~/.agents/skills/`).
 
 ## Repository Layout
 
