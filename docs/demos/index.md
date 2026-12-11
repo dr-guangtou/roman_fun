@@ -61,6 +61,14 @@ halo; `~25.7 AB` commissioning L-flat floor), and matched Euclid DR1 `H_E`/`I_E`
 Resolved stellar disk zoom (`48 pc` scale bar), `15,247`-star resolved CMD, and PSF-matched
 disk-vs.-halo pixel-CMD color shift (`+0.96 mag`).
 :::
+
+:::{grid-item-card} Test 3: `CrowdPhot.jl` vs. DOLPHOT 2.1 on NGC 300
+:link: ngc300_crowdphot_vs_dolphot_test3
+:link-type: doc
+
+Head-to-head 6-exposure, 3-band benchmark (`1.24M` stars, `21.8×` GPU speedup, `0.056 mag`
+agreement under `Force1=1`, `Force1=0` `objtype=4` pitfall, and empirical PSF refinement).
+:::
 ::::
 
 ## Key Live Discoveries Updating Stage 1 Documentation
@@ -92,4 +100,5 @@ ngc1316_demo
 ngc1316_sbf_test1
 ngc1316_lsb_test2
 ngc300_demo
+ngc300_crowdphot_vs_dolphot_test3
 ```

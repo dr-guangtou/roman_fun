@@ -1,0 +1,11 @@
+# generated_by=scripts/test3_crowdphot_vs_dolphot.py date=2026-12-10
+comparison,band,n_stars,med_cp_minus_dol_mag,mad_mag,p16_mag,p84_mag
+DOLPHOT_Force1_0_objtype1,F062,28,-0.2928,0.1205,-0.4833,-0.1893
+DOLPHOT_Force1_0_objtype1,F158,3151,-0.2153,0.0593,-0.2643,-0.0948
+DOLPHOT_Force1_0_objtype1,F184,4072,-0.0952,0.0574,-0.1428,0.0193
+DOLPHOT_Force1_0_objtype4,F062,336,0.9031,0.158,0.75,1.0708
+DOLPHOT_Force1_0_objtype4,F158,2993,0.7896,0.1513,0.6387,0.9595
+DOLPHOT_Force1_0_objtype4,F184,2283,0.652,0.137,0.5072,0.783
+DOLPHOT_Force1_1_all,F062,18,-0.3375,0.1037,-0.4507,-0.2652
+DOLPHOT_Force1_1_all,F158,1173,-0.199,0.0597,-0.2473,-0.0676
+DOLPHOT_Force1_1_all,F184,1495,-0.0705,0.0559,-0.1154,0.0559
